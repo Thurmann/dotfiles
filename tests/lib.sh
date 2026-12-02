@@ -61,9 +61,10 @@ called() {
 	grep -q -- "$1" "$CALLS_LOG"
 }
 
+# Exits the test's subshell so later assertions cannot mask a failure.
 _fail() {
 	echo "  assertion failed: $*" >&2
-	return 1
+	exit 1
 }
 
 assert_eq() {
@@ -104,7 +105,9 @@ run_tests() {
 	local test_name failed=0
 	for test_name in $(declare -F | awk '{print $3}' | grep '^test_'); do
 		make_sandbox
-		if (set -e; cd "$SANDBOX" && "$test_name") >"$SANDBOX/out.log" 2>&1; then
+		# Not run as an if-condition: that would disable set -e in the subshell.
+		(set -e; cd "$SANDBOX"; "$test_name") >"$SANDBOX/out.log" 2>&1
+		if [ "$?" -eq 0 ]; then
 			echo "PASS $test_name"
 		else
 			echo "FAIL $test_name"
