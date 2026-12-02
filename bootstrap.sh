@@ -79,6 +79,23 @@ link() {
 	fi
 }
 
+# Clone the skills repo if missing, then symlink its skills into ~/.agents/skills and
+# ~/.claude/skills (and its helper scripts into ~/workspace) with its installer
+skills() {
+	local skills_dir="${HOME}/workspace/skills"
+	echo "${BLUE}Installing agent skills from ${skills_dir}${NC}"
+	echo "Proceed? (y/n)"
+	read resp
+	if [ "$resp" != 'y' ] && [ "$resp" != 'Y' ]; then
+		echo "Skills installation cancelled"
+		return 1
+	fi
+	if [ ! -d "$skills_dir/.git" ]; then
+		git clone https://github.com/Thurmann/skills.git "$skills_dir" || return 1
+	fi
+	python3 "$skills_dir/scripts/install-skills.py"
+}
+
 install_tools() {
 	if [ $(echo "$OSTYPE" | grep 'darwin') ]; then
 		echo "${BLUE}Initializing homebrew${NC}"
@@ -136,6 +153,8 @@ elif [ "$1" = "tools" ]; then
 	install_tools
 elif [ "$1" = "nvim" ]; then
 	nvim
+elif [ "$1" = "skills" ]; then
+	skills
 elif [ "$1" = "all" ]; then
 	init
 	install_tools
@@ -144,6 +163,7 @@ elif [ "$1" = "all" ]; then
 	oh_my_zsh
 	nvim
 	link
+	skills
 else
-	echo "Usage: $0 {all|init|symlink|exports|tools|nvim}"
+	echo "Usage: $0 {all|init|symlink|exports|tools|nvim|skills}"
 fi
