@@ -96,10 +96,10 @@ test_intellij_install_without_idea_prints_plugin_ids_and_exits_zero() {
 	assert_contains "$SANDBOX/intellij.out" "eu.theblob42.idea.whichkey"
 }
 
-test_intellij_install_without_jetbrains_dir_exits_zero_with_message() {
+test_intellij_install_without_jetbrains_dir_exits_3_and_mentions_toolbox() {
 	mkdir -p "$SANDBOX/jb"; run_intellij install
-	assert_eq "$IJ_STATUS" 0
-	[ -s "$SANDBOX/intellij.out" ] || _fail "no message printed"
+	assert_eq "$IJ_STATUS" 3
+	assert_contains "$SANDBOX/intellij.out" "Toolbox"
 }
 
 test_intellij_export_copies_config_back_into_copied_repo() {

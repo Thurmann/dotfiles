@@ -45,6 +45,12 @@ EOF
 	chmod +x "$STUB_BIN/brew"
 }
 
+# Stubs dscl: the login shell it reports is $USER_SHELL, so the real dscl is never used.
+stub_user_shell() {
+	export USER_SHELL=/bin/bash
+	stub dscl 'echo "UserShell: $USER_SHELL"'
+}
+
 test_no_command_prints_usage_with_every_command_and_exits_1() {
 	local rc=0 cmd
 	bash "$REPO_DIR/bootstrap.sh" </dev/null >"$SANDBOX/usage.out" 2>&1 || rc=$?
@@ -167,6 +173,7 @@ test_gitconfig_local_skipped_without_source_under_yes() {
 }
 
 test_shell_skips_oh_my_zsh_install_when_present() {
+	stub_user_shell
 	stub_git_clone
 	stub_brew_prefix
 	mkdir -p "$HOME/.oh-my-zsh"
@@ -177,12 +184,14 @@ test_shell_skips_oh_my_zsh_install_when_present() {
 }
 
 test_shell_installs_oh_my_zsh_when_missing() {
+	stub_user_shell
 	stub_git_clone
 	boot shell
 	assert_called "raw.githubusercontent.com/ohmyzsh/ohmyzsh"
 }
 
 test_shell_skips_plugin_clone_when_present() {
+	stub_user_shell
 	stub_git_clone
 	mkdir -p "$HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
 	mkdir -p "$HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
@@ -194,6 +203,7 @@ test_shell_skips_plugin_clone_when_present() {
 }
 
 test_shell_clones_missing_plugins() {
+	stub_user_shell
 	stub_git_clone
 	mkdir -p "$HOME/.oh-my-zsh"
 	boot shell
@@ -202,16 +212,18 @@ test_shell_clones_missing_plugins() {
 }
 
 test_shell_skips_chsh_when_shell_already_zsh() {
+	stub_user_shell
 	stub_git_clone
 	stub_brew_prefix
 	mkdir -p "$HOME/.oh-my-zsh"
-	export SHELL="$FAKE_PREFIX/bin/zsh"
+	export SHELL=/bin/bash USER_SHELL="$FAKE_PREFIX/bin/zsh"
 	boot shell
 	assert_called "brew --prefix"
 	assert_not_called "chsh"
 }
 
 test_shell_runs_chsh_with_brew_zsh_when_shell_differs() {
+	stub_user_shell
 	stub_git_clone
 	stub_brew_prefix
 	mkdir -p "$HOME/.oh-my-zsh"
