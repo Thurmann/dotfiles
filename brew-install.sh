@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 
-# Install command-line tools using Homebrew.
+# Install Homebrew if needed, then install everything listed in the Brewfile.
+set -euo pipefail
 
-# Install homebrew if it is not installed
-which brew 1>&/dev/null
-if [ ! "$?" -eq 0 ] ; then
-	echo "Homebrew not installed. Attempting to install Homebrew"
-	/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-	if [ ! "$?" -eq 0 ] ; then
-		echo "Something went wrong. Exiting..." && exit 1
-	fi
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if ! command -v brew >/dev/null 2>&1; then
+	echo "Homebrew not installed. Installing Homebrew..."
+	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+		if [ -x "$brew_bin" ]; then
+			eval "$("$brew_bin" shellenv)"
+			break
+		fi
+	done
 fi
 
-# Make sure we’re using the latest Homebrew
+# Make sure we are using the latest Homebrew formula index
 brew update
 
-# Upgrade any already-installed formulae
-brew upgrade
-
-# Brewfile
-brew bundle
+brew bundle --file "$DIR/Brewfile"
