@@ -52,5 +52,7 @@ cask 'font-jetbrains-mono'
 cask 'font-jetbrains-mono-nerd-font'
 cask 'atom'
 cask 'visual-studio-code'
+cask 'claude-code'
+cask 'codex'
 
 # Temurin Java
