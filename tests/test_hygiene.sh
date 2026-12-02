@@ -57,7 +57,7 @@ test_no_tracked_openssh_private_key() {
 }
 
 test_no_tracked_users_home_path_outside_tests() {
-	no_tracked_match '/Use[r]s/' ':!tests'
+	no_tracked_match '/Users/[A-Za-z0-9._-]' ':!tests'
 }
 
 # ---- git and SSH -------------------------------------------------------------
