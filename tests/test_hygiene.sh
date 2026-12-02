@@ -3,19 +3,10 @@
 # content of the config files this overhaul corrects.
 . "$(dirname "$0")/lib.sh"
 
-# lib.sh's _fail only returns 1, and run_tests calls each test as `cd && test`
-# where errexit is ignored, so a mid-test failure would be masked. Exit the
-# test subshell instead, so the first failed assertion is the test's result.
-_fail() {
-	echo "  assertion failed: $*" >&2
-	exit 1
-}
-
 GITCONFIG="$REPO_DIR/git/.gitconfig"
 SSH_CONFIG="$REPO_DIR/ssh/config"
 GH_CONFIG="$REPO_DIR/.config/gh/config.yml"
 IDEAVIM="$REPO_DIR/.ideavimrc"
-GHOSTTY="$REPO_DIR/.config/ghostty/config"
 BREWFILE="$REPO_DIR/Brewfile"
 
 # assert_match FILE ERE: some line of FILE matches the extended regex.
@@ -177,45 +168,18 @@ test_ideavimrc_uses_goto_previous_error() {
 	assert_match "$IDEAVIM" 'GotoPreviousError'
 }
 
-# ---- ghostty ----------------------------------------------------------------
+# ---- ghostty (moved to a separate repo) --------------------------------------
 
-test_ghostty_config_exists() {
-	assert_file "$GHOSTTY"
+# characterization: already holds on the current tree; guards against regressions.
+test_ghostty_config_is_not_tracked() {
+	local tracked
+	tracked="$(git -C "$REPO_DIR" ls-files -- .config/ghostty/config)"
+	[ -z "$tracked" ] || _fail ".config/ghostty/config is still tracked"
 }
 
-test_ghostty_font_family_is_monaco() {
-	assert_match "$GHOSTTY" '^font-family[[:space:]]*=[[:space:]]*Monaco[[:space:]]*$'
-}
-
-test_ghostty_font_size_is_12() {
-	assert_match "$GHOSTTY" '^font-size[[:space:]]*=[[:space:]]*12[[:space:]]*$'
-}
-
-test_ghostty_background_and_foreground_colors() {
-	assert_match "$GHOSTTY" '^background[[:space:]]*=[[:space:]]*#?000000[[:space:]]*$'
-	assert_match "$GHOSTTY" '^foreground[[:space:]]*=[[:space:]]*#?bbbbbb[[:space:]]*$'
-}
-
-test_ghostty_has_sixteen_palette_entries() {
-	local n
-	n="$(grep -E '^palette[[:space:]]*=[[:space:]]*[0-9]+[[:space:]]*=[[:space:]]*#?[0-9a-fA-F]{6}' \
-		"$GHOSTTY" | sed -E 's/^palette[[:space:]]*=[[:space:]]*([0-9]+).*/\1/' |
-		sort -u | wc -l | tr -d ' ')"
-	assert_eq "$n" 16
-}
-
-test_ghostty_ctrl_tab_switches_tab() {
-	assert_match "$GHOSTTY" '^keybind[[:space:]]*=[[:space:]]*ctrl\+tab[[:space:]]*=[[:space:]]*next_tab'
-}
-
-test_ghostty_config_validates_when_ghostty_is_installed() {
-	local bin=/Applications/Ghostty.app/Contents/MacOS/ghostty
-	assert_file "$GHOSTTY"
-	if [ ! -x "$bin" ]; then
-		echo "skipped: $bin not installed"
-		return 0
-	fi
-	"$bin" +validate-config --config-file="$GHOSTTY"
+# characterization: already holds on the current tree; guards against regressions.
+test_brewfile_has_no_ghostty_entry() {
+	assert_no_match "$BREWFILE" "[\"']ghostty[\"']"
 }
 
 # ---- Brewfile and install scripts ---------------------------------------------
@@ -231,11 +195,19 @@ test_brewfile_drops_removed_entries() {
 	done
 }
 
-test_brewfile_lists_mise_eza_ghostty_and_jetbrains_toolbox() {
+test_brewfile_lists_mise_eza_and_jetbrains_toolbox() {
 	local name
-	for name in mise eza ghostty jetbrains-toolbox; do
+	for name in mise eza jetbrains-toolbox; do
 		assert_match "$BREWFILE" "[\"']${name}[\"']"
 	done
+}
+
+test_brewfile_has_no_plain_docker_cask() {
+	assert_no_match "$BREWFILE" "^cask[[:space:]]+[\"']docker[\"']"
+}
+
+test_brewfile_lists_docker_desktop() {
+	assert_match "$BREWFILE" "[\"']docker-desktop[\"']"
 }
 
 test_brew_install_does_not_use_system_ruby() {
