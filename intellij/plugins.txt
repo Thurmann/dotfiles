@@ -1,0 +1,12 @@
+# Marketplace plugin IDs installed by scripts/intellij.sh install; one per line
+IdeaVIM
+eu.theblob42.idea.whichkey
+com.github.copilot
+com.redhat.devtools.lsp4ij
+com.jetbrains.rust
+com.falsepattern.zigbrains
+boo.fox.haskelllsp
+com.shuzijun.markdown-editor
+com.intellij.bigdatatools.kafka
+com.juanmaperez.pomodoro
+com.jetbrains.edu
