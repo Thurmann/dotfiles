@@ -1,14 +1,91 @@
-### Vegard's dotfiles
+# Christian's dotfiles
 
-Nice! you want to give these dotfiles a try! you may want to first fork this repository, review the code, and remove 
-things you don’t want or need. Don’t blindly use my settings unless you know what that entails. Your mileage may vary.
+Set up a macOS machine: Homebrew packages, zsh with oh-my-zsh, symlinked config files, mise runtimes,
+GitHub access, IntelliJ, iTerm2 and macOS defaults.
 
-![](https://user-images.githubusercontent.com/2592489/95008199-0357ce80-0618-11eb-8d50-06513082baf0.gif)
+## Quick start
 
-#### Installation
+1. Clone the repo to `~/workspace/dotfiles` over SSH:
 
-* I would suggest checking out this repo to `~/workspace/dotfiles` 
-* Then you can run the following command and follow the guide: `sh bootstrap.sh`
-* `sh bootstrap.sh skills` clones `~/workspace/skills` if missing and symlinks its agent skills into `~/.agents/skills` and `~/.claude/skills`
+   ```sh
+   git clone git@github.com:Thurmann/dotfiles.git ~/workspace/dotfiles
+   cd ~/workspace/dotfiles
+   ```
 
-###
+2. Run everything, answering each prompt, or use `-y` to answer yes to all of them:
+
+   ```sh
+   ./bootstrap.sh all
+   ./bootstrap.sh -y all
+   ```
+
+Run `./bootstrap.sh` with no arguments to list the commands. Each step can also be run on its own,
+for example `./bootstrap.sh symlink` after editing a config file.
+
+## Commands
+
+| Command     | What it does                                                                                 |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `all`       | Runs init, tools, shell, symlink, mise, github, skills, intellij, iterm2 and macos in order  |
+| `init`      | Creates `~/workspace`                                                                        |
+| `tools`     | Installs Homebrew if missing, then the packages in the `Brewfile` (macOS)                    |
+| `shell`     | Installs oh-my-zsh and its plugins, adds Homebrew zsh to `/etc/shells` and makes it the login shell |
+| `symlink`   | Links the dotfiles into `$HOME` and seeds `~/.claude/settings.json`                          |
+| `mise`      | Installs the runtimes listed in `.config/mise/config.toml`                                   |
+| `github`    | Logs in to `gh`, creates an SSH key for GitHub and clones all your repos into `~/workspace` |
+| `skills`    | Clones `Thurmann/skills` into `~/workspace/skills` and installs its agent skills             |
+| `intellij`  | Copies the IntelliJ config into place and installs its plugins                               |
+| `iterm2`    | Imports the iTerm2 preferences from the repo (macOS)                                         |
+| `macos`     | Applies the macOS defaults in `macos-defaults.sh` (macOS)                                    |
+| `nvim`      | Links only the LazyVim config into `~/.config/nvim`                                          |
+| `jetty`     | Sets up jetty and `~/.compiled-exports` (not part of `all`)                                  |
+
+Existing files that a command would replace are moved aside to `<name>.<timestamp>.bak`, so running a
+command twice does not create more backups.
+
+## What is managed
+
+- **Shell**: `.zshenv`, `.zprofile` and `.zshrc` for zsh, `.bash_profile` for bash, and `.config/fish/`
+  for fish. Shared aliases and functions live in `.aliases`, `.functions` and `.exports`.
+- **mise**: `.config/mise/config.toml` pins the Java, Node, Go, Python, Gradle, Kotlin and Maven versions.
+- **Neovim**: `nvim/` is the LazyVim config, linked to `~/.config/nvim`.
+- **IntelliJ**: `intellij/config/` holds the keymap, code style, colors and options as plain text, and
+  `intellij/plugins.txt` lists the plugins. JetBrains Settings Sync is not used. `scripts/intellij.sh`
+  has two modes: `install` copies the files into the newest IntelliJ config folder, and `export` copies
+  them back from it. Close IntelliJ before running either one.
+- **iTerm2**: `scripts/iterm2.py export` saves an allowlist of preferences (profiles, key map, window
+  arrangements) to `iterm2/com.googlecode.iterm2.plist`, and `scripts/iterm2.py import` applies them.
+  Quit iTerm2 first, or pass `--force` to import anyway. The repo does not use iTerm2's custom prefs
+  folder because iTerm2 would then write all of its machine state, and anything secret in it, into this
+  public repo. Paths under your home directory are stored as `@HOME@`.
+- **Ghostty**: `.config/ghostty/config` mirrors the iTerm2 profile and key map. Check it with
+  `ghostty +validate-config`.
+- **Zed**: `.config/zed/settings.json`.
+- **Git, SSH and gh**: `git/.gitconfig` and `git/ignore`, `ssh/config`, and `.config/gh/config.yml`. GitHub
+  is used over SSH only.
+- **Claude Code**: `claude/settings.json` is copied to `~/.claude/settings.json` only when that file does
+  not exist yet, so later changes made by Claude Code are kept.
+
+## Machine-local files
+
+Some settings belong to one machine and are not committed. Keep them in these files, which the shell and
+git read if they exist:
+
+- `~/.gitconfig.local`: your git identity, included last by the tracked git config. The `symlink` step
+  creates it from `GIT_USER_NAME` and `GIT_USER_EMAIL`, from an existing `~/.gitconfig`, or by asking.
+  With `-y` and none of those, it prints a warning and writes nothing.
+- `~/.exports.local`: extra environment variables. Start from `exports.local.example`:
+
+  ```sh
+  cp ~/workspace/dotfiles/exports.local.example ~/.exports.local
+  ```
+
+- `~/.compiled-exports`: generated by `jetty`, not edited by hand.
+
+## Skills
+
+`./bootstrap.sh skills` clones `git@github.com:Thurmann/skills.git` into `~/workspace/skills` if it is
+missing, then runs its installer, which symlinks the agent skills into `~/.agents/skills` and
+`~/.claude/skills`.
+
+Review the files before using them on your own machine, and remove anything you do not need.
