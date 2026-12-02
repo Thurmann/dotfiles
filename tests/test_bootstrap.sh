@@ -6,7 +6,7 @@ LINK_PAIRS=".aliases:.aliases .bash_profile:.bash_profile .exports:.exports .fun
 .vimrc:.vimrc .ideavimrc:.ideavimrc .zprofile:.zprofile .zshenv:.zshenv .zshrc:.zshrc
 .config/fish/config.fish:.config/fish/config.fish .config/fish/alias.fish:.config/fish/alias.fish
 .config/fish/export.fish:.config/fish/export.fish .config/starship.toml:.config/starship.toml
-.config/mise/config.toml:.config/mise/config.toml .config/ghostty/config:.config/ghostty/config
+.config/mise/config.toml:.config/mise/config.toml
 .config/zed/settings.json:.config/zed/settings.json .config/gh/config.yml:.config/gh/config.yml
 .config/nvim:nvim .gitconfig:git/.gitconfig .config/git/ignore:git/ignore .ssh/config:ssh/config"
 
@@ -65,6 +65,13 @@ test_symlink_creates_every_planned_link() {
 	for pair in $LINK_PAIRS; do
 		assert_link "$HOME/${pair%%:*}" "$REPO_DIR/${pair#*:}"
 	done
+}
+
+# Ghostty config moved to a separate cross-platform repo, so symlink must not create it.
+test_symlink_does_not_create_ghostty_config() {
+	boot symlink
+	assert_link "$HOME/.zshrc" "$REPO_DIR/.zshrc"
+	assert_no_file "$HOME/.config/ghostty/config"
 }
 
 test_symlink_creates_ssh_dir_with_mode_700() {
