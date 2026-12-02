@@ -128,8 +128,8 @@ cmd_init() {
 # `sudo -n`, so the password must already be cached, and the Command Line Tools install can outlast the cache.
 # The loop exits by itself once the cache cannot be refreshed; stop_sudo_keepalive removes it on every path.
 start_sudo_keepalive() {
-	# The TERM trap makes a stopped loop exit 0, so bash does not report it as "Terminated".
-	( trap 'exit 0' TERM; while sleep 50; do sudo -n -v || exit; done ) &
+	# The subshell reports its killed sleep as "Terminated: 15"; its stderr is silenced for that.
+	( trap 'exit 0' TERM; while sleep 50; do sudo -n -v || exit; done ) 2>/dev/null &
 	SUDO_KEEPALIVE_PID=$!
 	trap 'stop_sudo_keepalive; exit 130' INT
 	trap stop_sudo_keepalive EXIT
