@@ -5,10 +5,12 @@ GitHub access, IntelliJ, iTerm2 and macOS defaults.
 
 ## Quick start
 
-1. Clone the repo to `~/workspace/dotfiles` over SSH:
+1. Clone the repo to `~/workspace/dotfiles` over HTTPS. A new Mac does not have SSH keys yet, so this
+   needs no setup. If `git` is not installed, macOS offers to install the Xcode Command Line Tools
+   first; accept, wait for the install to finish, and run the clone again.
 
    ```sh
-   git clone git@github.com:Thurmann/dotfiles.git ~/workspace/dotfiles
+   git clone https://github.com/Thurmann/dotfiles.git ~/workspace/dotfiles
    cd ~/workspace/dotfiles
    ```
 
@@ -17,6 +19,14 @@ GitHub access, IntelliJ, iTerm2 and macOS defaults.
    ```sh
    ./bootstrap.sh all
    ./bootstrap.sh -y all
+   ```
+
+   `all` runs every step even when one fails, then prints `Failed steps: ...` and exits non-zero.
+
+3. Once the `github` step has created your SSH key, switch the checkout to SSH:
+
+   ```sh
+   git remote set-url origin git@github.com:Thurmann/dotfiles.git
    ```
 
 Run `./bootstrap.sh` with no arguments to list the commands. Each step can also be run on its own,
@@ -52,10 +62,14 @@ command twice does not create more backups.
 - **IntelliJ**: `intellij/config/` holds the keymap, code style, colors and options as plain text, and
   `intellij/plugins.txt` lists the plugins. JetBrains Settings Sync is not used. `scripts/intellij.sh`
   has two modes: `install` copies the files into the newest IntelliJ config folder, and `export` copies
-  them back from it. Close IntelliJ before running either one.
+  them back from it. Close IntelliJ before running either one. IntelliJ must be set up first: install
+  IntelliJ IDEA via JetBrains Toolbox, start it once so its config folder exists, then run
+  `./bootstrap.sh intellij`. Without that folder the script exits with status 3 and the step fails.
 - **iTerm2**: `scripts/iterm2.py export` saves an allowlist of preferences (profiles, key map, window
   arrangements) to `iterm2/com.googlecode.iterm2.plist`, and `scripts/iterm2.py import` applies them.
-  Quit iTerm2 first, or pass `--force` to import anyway. The repo does not use iTerm2's custom prefs
+  Quit iTerm2 first, or pass `--force` to import anyway. Before an import overwrites existing settings,
+  the current ones are saved to `~/Library/Preferences/com.googlecode.iterm2.<timestamp>.bak.plist`,
+  and the script prints that path. The repo does not use iTerm2's custom prefs
   folder because iTerm2 would then write all of its machine state, and anything secret in it, into this
   public repo. Paths under your home directory are stored as `@HOME@`.
 - **Zed**: `.config/zed/settings.json`.
