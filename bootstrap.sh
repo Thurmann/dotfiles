@@ -1,169 +1,330 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
+# Set up this Mac from the dotfiles checkout. Run `./bootstrap.sh --help` for the commands.
+set -u
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BLUE='\033[0;36m'
 NC='\033[0m'
+ASSUME_YES=0
+FAILED_STEPS=""
 
-init() {
-	echo "${BLUE}Initializing workspace${NC}"
-	mkdir -pv ${HOME}/workspace
-	echo "${BLUE}Initilizing jetty dir${NC}"
-	sh jetty/jetty-init.sh
+usage() {
+	cat <<'EOF'
+Usage: bootstrap.sh [-y|--yes] <command>
+
+Commands:
+  all        run init, tools, shell, symlink, mise, github, skills, intellij, iterm2 and macos
+  init       create ~/workspace
+  tools      install Homebrew and the packages in the Brewfile (macOS only)
+  shell      install oh-my-zsh and its plugins, and make zsh the login shell
+  symlink    link the dotfiles into $HOME and seed ~/.claude/settings.json
+  mise       install the runtimes listed in ~/.config/mise/config.toml
+  github     set up gh and an SSH key, then clone all your GitHub repos into ~/workspace
+  skills     clone Thurmann/skills and install the agent skills
+  intellij   install the IntelliJ config and plugins
+  iterm2     import the iTerm2 preferences (macOS only)
+  macos      apply the macOS defaults (macOS only)
+  nvim       link only the LazyVim config
+  jetty      set up jetty and ~/.compiled-exports (not part of all)
+
+Options:
+  -y, --yes  answer yes to every prompt; never reads stdin
+EOF
 }
 
-nvim() {
-	echo "${BLUE}Configuring LazyVim${NC}"
-	echo "Proceed? (y/n)"
-	read resp
-	if [ "$resp" = 'y' ] || [ "$resp" = 'Y' ]; then
-		local script_dir="$(cd "$(dirname "$0")" && pwd)"
-		local dotfiles_dir="${script_dir}/../dotfiles"
-		local config_dir="${HOME}/.config"
-		local nvim_dir="${config_dir}/nvim"
-		if [ -d "$nvim_dir" ]; then
-			# Rename .config/nvim directory to nvim.{current_timestamp}.bak
-			mv "$nvim_dir" "${config_dir}/nvim.$(date +'%Y%m%d%H%M%S').bak"
-		else
-			mkdir -pv "$config_dir"
-			mkdir -pv "$nvim_dir"
-		fi
-		if [ -d "$dotfiles_dir/nvim" ]; then
-			cp -R "$dotfiles_dir/nvim" "$nvim_dir"
-			echo "LazyVim config installed"
-		else
-			echo "Error: LazyVim config directory not found in '$dotfiles_dir/nvim'. Installation failed."
-			return 1
-		fi
-	else
-		echo "LazyVim config cancelled"
-		return 1
+heading() {
+	printf '%b%s%b\n' "$BLUE" "$1" "$NC"
+}
+
+warn() {
+	printf 'Warning: %s\n' "$1" >&2
+}
+
+is_darwin() {
+	[ "$(uname -s)" = "Darwin" ]
+}
+
+# Ask a yes/no question; -y answers yes without touching stdin.
+confirm() {
+	local reply
+	if [ "$ASSUME_YES" -eq 1 ]; then
+		return 0
 	fi
+	read -r -p "$1 (y/n) " reply
+	[ "$reply" = "y" ] || [ "$reply" = "Y" ]
 }
 
-# Symlink $1 to $2, backing up an existing file or directory that is not a symlink
+# Put Homebrew on PATH for this run when it is installed but not yet on PATH.
+load_brew_env() {
+	local brew_bin
+	if command -v brew >/dev/null 2>&1; then
+		return 0
+	fi
+	for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+		if [ -x "$brew_bin" ]; then
+			eval "$("$brew_bin" shellenv)"
+			return 0
+		fi
+	done
+	return 1
+}
+
+# Link SRC at DEST. An existing real file or directory at DEST is moved to DEST.<timestamp>.bak first,
+# so running this twice creates the link once and no backups.
 link_file() {
-	if [ ! -e "$1" ]; then
-		echo "Skipping $2: $1 does not exist"
-		return
+	local src="$1" dest="$2" backup
+	if [ ! -e "$src" ]; then
+		echo "Skipping $dest: $src does not exist"
+		return 0
 	fi
-	if [ -e "$2" ] && [ ! -L "$2" ]; then
-		mv -v "$2" "$2.$(date +'%Y%m%d%H%M%S').bak"
+	mkdir -p "$(dirname "$dest")"
+	if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+		backup="$dest.$(date +'%Y%m%d%H%M%S').bak"
+		mv "$dest" "$backup"
+		echo "Moved existing $dest to $backup"
 	fi
-	ln -svfn "$1" "$2"
+	ln -sfn "$src" "$dest"
+	echo "Linked $dest -> $src"
 }
 
-link() {
-	echo "${BLUE}Initializing symlinks${NC}"
-	echo "Proceed? (y/n)"
-	read resp
-	if [ "$resp" = 'y' -o "$resp" = 'Y' ]; then
-		mkdir -pv "${HOME}/.config"
-		mkdir -pv "${HOME}/.config/fish"
-		link_file "$PWD/.aliases" "$HOME/.aliases"
-		link_file "$PWD/.bash_profile" "$HOME/.bash_profile"
-		link_file "$PWD/.exports" "$HOME/.exports"
-		link_file "$PWD/.functions" "$HOME/.functions"
-		link_file "$PWD/.vimrc" "$HOME/.vimrc"
-		link_file "$PWD/.ideavimrc" "$HOME/.ideavimrc"
-		link_file "$PWD/.zprofile" "$HOME/.zprofile"
-		link_file "$PWD/.zshenv" "$HOME/.zshenv"
-		link_file "$PWD/.zshrc" "$HOME/.zshrc"
-		link_file "$PWD/.config/fish/config.fish" "$HOME/.config/fish/config.fish"
-		link_file "$PWD/.config/fish/alias.fish" "$HOME/.config/fish/alias.fish"
-		link_file "$PWD/.config/fish/export.fish" "$HOME/.config/fish/export.fish"
-		link_file "$PWD/.config/fish/completions" "$HOME/.config/fish/completions"
-		link_file "$PWD/.config/starship.toml" "$HOME/.config/starship.toml"
-		echo "Symlinking complete"
+# Read user.<key> from ~/.gitconfig, ignoring it when it is a symlink into this repo.
+existing_git_value() {
+	local file="$HOME/.gitconfig"
+	if [ -f "$file" ] && [ ! -L "$file" ]; then
+		git config --file "$file" "$1" 2>/dev/null || true
+	fi
+}
+
+# Write ~/.gitconfig.local (included last by the tracked gitconfig) with the git identity.
+ensure_gitconfig_local() {
+	local local_file="$HOME/.gitconfig.local" name email
+	if [ -e "$local_file" ]; then
+		return 0
+	fi
+	name="${GIT_USER_NAME:-}"
+	email="${GIT_USER_EMAIL:-}"
+	[ -n "$name" ] || name="$(existing_git_value user.name)"
+	[ -n "$email" ] || email="$(existing_git_value user.email)"
+	if [ "$ASSUME_YES" -eq 0 ]; then
+		[ -n "$name" ] || read -r -p "Git user name for $local_file: " name
+		[ -n "$email" ] || read -r -p "Git email for $local_file: " email
+	fi
+	if [ -z "$name" ] || [ -z "$email" ]; then
+		warn "No git identity found; create $local_file with [user] name and email"
+		return 0
+	fi
+	printf '[user]\n\tname = %s\n\temail = %s\n' "$name" "$email" > "$local_file"
+	echo "Wrote $local_file"
+}
+
+cmd_init() {
+	heading "Initializing workspace"
+	mkdir -p "$HOME/workspace"
+}
+
+cmd_tools() {
+	if ! is_darwin; then
+		echo "Skipping tools: Homebrew setup is macOS only"
+		return 0
+	fi
+	heading "Installing Homebrew and the Brewfile packages"
+	confirm "Install the Brewfile packages? This may take a while." || return 0
+	bash "$DOTFILES/brew-install.sh" || return 1
+	load_brew_env
+}
+
+# Install oh-my-zsh only when missing; CHSH and RUNZSH are off so the installer leaves the shell alone.
+install_oh_my_zsh() {
+	if [ -d "$HOME/.oh-my-zsh" ]; then
+		echo "oh-my-zsh already installed"
+		return 0
+	fi
+	local installer
+	installer="$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" || return 1
+	RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$installer" "" --unattended
+}
+
+clone_if_missing() {
+	if [ -d "$2" ]; then
+		echo "skip $2"
+		return 0
+	fi
+	git clone "$1" "$2"
+}
+
+install_zsh_plugins() {
+	local custom="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+	clone_if_missing https://github.com/zsh-users/zsh-syntax-highlighting.git \
+		"$custom/plugins/zsh-syntax-highlighting" || return 1
+	clone_if_missing https://github.com/zsh-users/zsh-autosuggestions.git \
+		"$custom/plugins/zsh-autosuggestions" || return 1
+}
+
+# Prefer the Homebrew zsh (newer than the system one); fall back to whichever zsh is on PATH.
+zsh_path() {
+	local prefix
+	if prefix="$(brew --prefix 2>/dev/null)" && [ -x "$prefix/bin/zsh" ]; then
+		echo "$prefix/bin/zsh"
 	else
-		echo "Symlinking cancelled"
-		return 1
+		command -v zsh
 	fi
 }
 
-# Clone the skills repo if missing, then symlink its skills into ~/.agents/skills and
-# ~/.claude/skills (and its helper scripts into ~/workspace) with its installer
-skills() {
-	local skills_dir="${HOME}/workspace/skills"
-	echo "${BLUE}Installing agent skills from ${skills_dir}${NC}"
-	echo "Proceed? (y/n)"
-	read resp
-	if [ "$resp" != 'y' ] && [ "$resp" != 'Y' ]; then
-		echo "Skills installation cancelled"
+set_default_shell() {
+	local zsh_bin
+	zsh_bin="$(zsh_path)"
+	if [ -z "$zsh_bin" ]; then
+		warn "zsh not found; skipping the default shell change"
 		return 1
 	fi
+	if ! grep -qx "$zsh_bin" /etc/shells 2>/dev/null; then
+		echo "$zsh_bin" | sudo tee -a /etc/shells >/dev/null || return 1
+	fi
+	if [ "${SHELL:-}" != "$zsh_bin" ]; then
+		chsh -s "$zsh_bin" || return 1
+	fi
+}
+
+cmd_shell() {
+	heading "Setting up zsh"
+	confirm "Install oh-my-zsh, its plugins and make zsh the login shell?" || return 0
+	install_oh_my_zsh || return 1
+	install_zsh_plugins || return 1
+	set_default_shell
+}
+
+# Link the shell, editor, terminal and git files from the repo into $HOME.
+link_dotfiles() {
+	local name
+	for name in .aliases .bash_profile .exports .functions .vimrc .ideavimrc .zprofile .zshenv .zshrc; do
+		link_file "$DOTFILES/$name" "$HOME/$name"
+	done
+	for name in fish/config.fish fish/alias.fish fish/export.fish starship.toml mise/config.toml \
+		ghostty/config zed/settings.json gh/config.yml; do
+		link_file "$DOTFILES/.config/$name" "$HOME/.config/$name"
+	done
+	link_file "$DOTFILES/nvim" "$HOME/.config/nvim"
+	link_file "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
+	link_file "$DOTFILES/git/ignore" "$HOME/.config/git/ignore"
+	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+	link_file "$DOTFILES/ssh/config" "$HOME/.ssh/config"
+}
+
+# Claude Code's settings are copied, not linked, because Claude Code writes to them itself.
+seed_claude_settings() {
+	local target="$HOME/.claude/settings.json"
+	if [ -e "$target" ] || [ -L "$target" ]; then
+		echo "Keeping existing $target"
+		return 0
+	fi
+	mkdir -p "$HOME/.claude"
+	cp "$DOTFILES/claude/settings.json" "$target"
+	echo "Seeded $target"
+}
+
+cmd_symlink() {
+	heading "Linking dotfiles"
+	confirm "Symlink the dotfiles into $HOME?" || return 0
+	ensure_gitconfig_local
+	link_dotfiles
+	seed_claude_settings
+}
+
+cmd_mise() {
+	heading "Installing mise runtimes"
+	if ! command -v mise >/dev/null 2>&1; then
+		warn "mise not found; run 'bootstrap.sh tools' first. Skipping"
+		return 0
+	fi
+	(cd "$HOME" && mise install)
+}
+
+cmd_github() {
+	heading "Setting up GitHub"
+	confirm "Log in to gh, set up an SSH key and clone your repos?" || return 0
+	bash "$DOTFILES/scripts/github.sh"
+}
+
+cmd_skills() {
+	local skills_dir="$HOME/workspace/skills"
+	heading "Installing agent skills from $skills_dir"
+	confirm "Clone the skills repo if needed and install its skills?" || return 0
 	if [ ! -d "$skills_dir/.git" ]; then
-		git clone https://github.com/Thurmann/skills.git "$skills_dir" || return 1
+		git clone git@github.com:Thurmann/skills.git "$skills_dir" || return 1
 	fi
 	python3 "$skills_dir/scripts/install-skills.py"
 }
 
-install_tools() {
-	if [ $(echo "$OSTYPE" | grep 'darwin') ]; then
-		echo "${BLUE}Initializing homebrew${NC}"
-		echo "Proceed? (y/n)"
-		read resp
-		if [ "$resp" = 'y' -o "$resp" = 'Y' ]; then
-			echo "Installing useful stuff using brew. This may take a while..."
-			sh brew-install.sh
-		else
-			echo "Brew installation cancelled by user"
+cmd_intellij() {
+	heading "Installing IntelliJ config"
+	confirm "Copy the IntelliJ config and install its plugins? Close IntelliJ first." || return 0
+	bash "$DOTFILES/scripts/intellij.sh" install
+}
+
+cmd_iterm2() {
+	if ! is_darwin; then
+		echo "Skipping iterm2: macOS only"
+		return 0
+	fi
+	heading "Importing iTerm2 preferences"
+	confirm "Import the iTerm2 preferences from the repo?" || return 0
+	python3 "$DOTFILES/scripts/iterm2.py" import
+}
+
+cmd_macos() {
+	if ! is_darwin; then
+		echo "Skipping macos: macOS only"
+		return 0
+	fi
+	heading "Applying macOS defaults"
+	confirm "Apply the macOS defaults? This restarts Finder, Dock and SystemUIServer." || return 0
+	bash "$DOTFILES/macos-defaults.sh"
+}
+
+cmd_nvim() {
+	heading "Linking LazyVim config"
+	confirm "Symlink the LazyVim config into ~/.config/nvim?" || return 0
+	link_file "$DOTFILES/nvim" "$HOME/.config/nvim"
+}
+
+cmd_jetty() {
+	heading "Setting up jetty"
+	confirm "Set up jetty and ~/.compiled-exports?" || return 0
+	bash "$DOTFILES/jetty/jetty-init.sh" || return 1
+	bash "$DOTFILES/compiled-exports.sh"
+}
+
+# Run every default step in order. A failing step is reported and the rest still run.
+cmd_all() {
+	local step
+	for step in init tools shell symlink mise github skills intellij iterm2 macos; do
+		if ! "cmd_$step"; then
+			warn "step '$step' failed; continuing"
+			FAILED_STEPS+=" $step"
 		fi
-	else
-		echo "Skipping installations using Homebrew because MacOS was not detected..."
+	done
+	if [ -n "$FAILED_STEPS" ]; then
+		warn "failed steps:$FAILED_STEPS"
+		return 1
 	fi
 }
 
-compile_exports() {
-	echo "${BLUE}Setting compiled exports${NC}"
-	sh compiled-exports.sh
+main() {
+	while [ "${1:-}" = "-y" ] || [ "${1:-}" = "--yes" ]; do
+		ASSUME_YES=1
+		shift
+	done
+	case "${1:-}" in
+	all) cmd_all ;;
+	init | tools | shell | symlink | mise | github | skills | intellij | iterm2 | macos | nvim | jetty)
+		"cmd_$1" ;;
+	-h | --help) usage ;;
+	*)
+		usage
+		return 1
+		;;
+	esac
 }
 
-set_zsh() {
-	echo "${BLUE}Set ZSH to default?${NC} (y/n)"
-	read resp
-	if [ "$resp" = 'y' -o "$resp" = 'Y' ]; then
-		echo "setting shell to zsh"
-		chsh -s /usr/local/bin/zsh
-	else
-		echo "skipping chsh"
-	fi
-}
-
-oh_my_zsh() {
-	echo "${BLUE}Install oh my zsh?${NC} (y/n)"
-	read resp
-	if [ "$resp" = 'y' -o "$resp" = 'Y' ]; then
-		echo "installing oh my zsh"
-		sh -c "$(curl -fsSL https://raw.github.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
-		git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
-			${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-		git clone https://github.com/zsh-users/zsh-autosuggestions \
-			${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-	else
-		echo "skipping oh my zsh"
-	fi
-}
-
-if [ "$1" = "init" ]; then
-	init
-elif [ "$1" = "symlink" ]; then
-	link
-elif [ "$1" = "exports" ]; then
-	compile_exports
-elif [ "$1" = "tools" ]; then
-	install_tools
-elif [ "$1" = "nvim" ]; then
-	nvim
-elif [ "$1" = "skills" ]; then
-	skills
-elif [ "$1" = "all" ]; then
-	init
-	install_tools
-	compile_exports
-	set_zsh
-	oh_my_zsh
-	nvim
-	link
-	skills
-else
-	echo "Usage: $0 {all|init|symlink|exports|tools|nvim|skills}"
-fi
+main "$@"
