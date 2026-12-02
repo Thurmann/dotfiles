@@ -41,3 +41,8 @@ starship init fish | source
 if type -q mise
     mise activate fish | source
 end
+
+# Machine-specific settings, see fish-local.example.fish
+if test -f ~/.config/fish/local.fish
+    source ~/.config/fish/local.fish
+end
