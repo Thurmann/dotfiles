@@ -13,10 +13,22 @@ die() {
 }
 
 ensure_gh_login() {
-    if gh auth status >/dev/null 2>&1; then
+    if ! gh auth status >/dev/null 2>&1; then
+        gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key \
+            --scopes admin:public_key
         return 0
     fi
-    gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
+    ensure_public_key_scope
+}
+
+# A login made before the key upload existed lacks admin:public_key, so the upload would fail.
+ensure_public_key_scope() {
+    local status
+    status="$(gh auth status 2>&1 || true)"
+    if [[ "$status" == *admin:public_key* ]]; then
+        return 0
+    fi
+    gh auth refresh -h github.com -s admin:public_key
 }
 
 set_git_protocol_ssh() {
