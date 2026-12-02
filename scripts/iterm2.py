@@ -12,6 +12,7 @@ import plistlib
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 
 DOMAIN = "com.googlecode.iterm2"
 ALLOWLIST = frozenset(
@@ -30,6 +31,21 @@ ALLOWLIST = frozenset(
     }
 )
 PLACEHOLDER = "@HOME@"
+# Per-session state (hosts, working directories, GUIDs) that would make the arrangements
+# machine-specific; it is dropped on export wherever it appears under "Window Arrangements".
+SESSION_RUNTIME_KEYS = frozenset(
+    {
+        "Hosts",
+        "Directories",
+        "Environment",
+        "Commands",
+        "Hostname to Shell",
+        "Name Controller State",
+        "Session GUID",
+        "Substitutions",
+        "Key Labels",
+    }
+)
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_FILE = os.path.join(REPO_DIR, "iterm2", "com.googlecode.iterm2.plist")
 
@@ -49,6 +65,19 @@ def replace_home(value, old, new):
             return new
         if value.startswith(old + "/"):
             return new + value[len(old):]
+    return value
+
+
+def strip_runtime_keys(value):
+    """Remove the per-session runtime keys from every nested dict of an arrangement."""
+    if isinstance(value, dict):
+        return {
+            key: strip_runtime_keys(item)
+            for key, item in value.items()
+            if key not in SESSION_RUNTIME_KEYS
+        }
+    if isinstance(value, list):
+        return [strip_runtime_keys(item) for item in value]
     return value
 
 
@@ -84,6 +113,8 @@ def cmd_export(args):
     if not selected:
         print(f"no allowlisted iTerm2 preferences found in {DOMAIN}", file=sys.stderr)
         return 1
+    if "Window Arrangements" in selected:
+        selected["Window Arrangements"] = strip_runtime_keys(selected["Window Arrangements"])
     write_plist(args.file, replace_home(selected, home_dir(), PLACEHOLDER))
     print(f"exported {len(selected)} keys to {args.file}")
     return 0

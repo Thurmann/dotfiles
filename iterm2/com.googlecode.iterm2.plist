@@ -1647,46 +1647,8 @@ coding:Restore Window Arrangement</string>
 												</dict>
 												<key>Columns</key>
 												<integer>244</integer>
-												<key>Commands</key>
-												<array/>
-												<key>Directories</key>
-												<array>
-													<string>@HOME@</string>
-													<string>@HOME@</string>
-												</array>
-												<key>Environment</key>
-												<dict>
-													<key>PWD</key>
-													<string>@HOME@</string>
-												</dict>
-												<key>Hostname to Shell</key>
-												<dict/>
-												<key>Hosts</key>
-												<array>
-													<dict>
-														<key>Host name</key>
-														<string>NO-G9M5Q9TT42</string>
-														<key>User name</key>
-														<string></string>
-													</dict>
-													<dict>
-														<key>Host name</key>
-														<string>NO-G9M5Q9TT42</string>
-														<key>User name</key>
-														<string></string>
-													</dict>
-												</array>
 												<key>Is UTF-8</key>
 												<true/>
-												<key>Key Labels</key>
-												<dict/>
-												<key>Name Controller State</key>
-												<dict>
-													<key>icon title stack</key>
-													<array/>
-													<key>window title stack</key>
-													<array/>
-												</dict>
 												<key>Overridden Fields</key>
 												<array>
 													<string>Original Guid</string>
@@ -1702,19 +1664,12 @@ coding:Restore Window Arrangement</string>
 												</dict>
 												<key>Rows</key>
 												<integer>29</integer>
-												<key>Session GUID</key>
-												<string>7D5386E7-2E5A-4007-8BEE-42A30D8EEDE3</string>
 												<key>Short Lived Single Use</key>
 												<false/>
 												<key>Should Expect Current Dir Updates</key>
 												<false/>
 												<key>Should Expect Prompt Marks</key>
 												<true/>
-												<key>Substitutions</key>
-												<dict>
-													<key>$$$$</key>
-													<string>$$</string>
-												</dict>
 												<key>Working Directory</key>
 												<string>@HOME@</string>
 												<key>Working Directory Poller Disabled</key>
@@ -2060,40 +2015,8 @@ coding:Restore Window Arrangement</string>
 												</dict>
 												<key>Columns</key>
 												<integer>244</integer>
-												<key>Commands</key>
-												<array/>
-												<key>Directories</key>
-												<array>
-													<string>@HOME@</string>
-													<string>@HOME@</string>
-												</array>
-												<key>Environment</key>
-												<dict>
-													<key>PWD</key>
-													<string>@HOME@</string>
-												</dict>
-												<key>Hostname to Shell</key>
-												<dict/>
-												<key>Hosts</key>
-												<array>
-													<dict>
-														<key>Host name</key>
-														<string>NO-G9M5Q9TT42</string>
-														<key>User name</key>
-														<string></string>
-													</dict>
-												</array>
 												<key>Is UTF-8</key>
 												<true/>
-												<key>Key Labels</key>
-												<dict/>
-												<key>Name Controller State</key>
-												<dict>
-													<key>icon title stack</key>
-													<array/>
-													<key>window title stack</key>
-													<array/>
-												</dict>
 												<key>Overridden Fields</key>
 												<array>
 													<string>Original Guid</string>
@@ -2109,19 +2032,12 @@ coding:Restore Window Arrangement</string>
 												</dict>
 												<key>Rows</key>
 												<integer>29</integer>
-												<key>Session GUID</key>
-												<string>D8643390-BB77-41A7-98DF-9209031AE05A</string>
 												<key>Short Lived Single Use</key>
 												<false/>
 												<key>Should Expect Current Dir Updates</key>
 												<false/>
 												<key>Should Expect Prompt Marks</key>
 												<true/>
-												<key>Substitutions</key>
-												<dict>
-													<key>$$$$</key>
-													<string>$$</string>
-												</dict>
 												<key>Working Directory</key>
 												<string>@HOME@</string>
 												<key>Working Directory Poller Disabled</key>
@@ -2484,46 +2400,8 @@ coding:Restore Window Arrangement</string>
 										</dict>
 										<key>Columns</key>
 										<integer>490</integer>
-										<key>Commands</key>
-										<array/>
-										<key>Directories</key>
-										<array>
-											<string>@HOME@</string>
-											<string>@HOME@</string>
-										</array>
-										<key>Environment</key>
-										<dict>
-											<key>PWD</key>
-											<string>@HOME@</string>
-										</dict>
-										<key>Hostname to Shell</key>
-										<dict/>
-										<key>Hosts</key>
-										<array>
-											<dict>
-												<key>Host name</key>
-												<string>NO-G9M5Q9TT42</string>
-												<key>User name</key>
-												<string></string>
-											</dict>
-											<dict>
-												<key>Host name</key>
-												<string>NO-G9M5Q9TT42</string>
-												<key>User name</key>
-												<string></string>
-											</dict>
-										</array>
 										<key>Is UTF-8</key>
 										<true/>
-										<key>Key Labels</key>
-										<dict/>
-										<key>Name Controller State</key>
-										<dict>
-											<key>icon title stack</key>
-											<array/>
-											<key>window title stack</key>
-											<array/>
-										</dict>
 										<key>Overridden Fields</key>
 										<array>
 											<string>Original Guid</string>
@@ -2539,19 +2417,12 @@ coding:Restore Window Arrangement</string>
 										</dict>
 										<key>Rows</key>
 										<integer>51</integer>
-										<key>Session GUID</key>
-										<string>D939165E-E7E4-44CB-ACA1-9EE1DC0B3B03</string>
 										<key>Short Lived Single Use</key>
 										<false/>
 										<key>Should Expect Current Dir Updates</key>
 										<false/>
 										<key>Should Expect Prompt Marks</key>
 										<true/>
-										<key>Substitutions</key>
-										<dict>
-											<key>$$$$</key>
-											<string>$$</string>
-										</dict>
 										<key>Working Directory</key>
 										<string>@HOME@</string>
 										<key>Working Directory Poller Disabled</key>
