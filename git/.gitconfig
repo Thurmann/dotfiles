@@ -1,0 +1,15 @@
+[init]
+	defaultBranch = main
+[alias]
+	s = status
+	lg = log --oneline --decorate --graph --all
+	lg1 = log --oneline --decorate --graph
+	lg2 = log --oneline --decorate
+	lg3 = log --oneline
+	sbr = for-each-ref --sort=committerdate refs/heads/ --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(color:red)%(objectname:short)%(color:reset) - %(color:green)%(committerdate:relative)%(color:reset) %(contents:subject)'
+[rebase]
+	autoStash = true
+[core]
+	excludesFile = ~/.config/git/ignore
+[include]
+	path = ~/.gitconfig.local
