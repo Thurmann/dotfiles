@@ -56,12 +56,13 @@ confirm() {
 }
 
 # Put Homebrew on PATH for this run when it is installed but not yet on PATH.
+# BREW_CANDIDATES (space-separated) overrides the install locations so tests can simulate a fresh Mac.
 load_brew_env() {
 	local brew_bin
 	if command -v brew >/dev/null 2>&1; then
 		return 0
 	fi
-	for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+	for brew_bin in ${BREW_CANDIDATES:-/opt/homebrew/bin/brew /usr/local/bin/brew}; do
 		if [ -x "$brew_bin" ]; then
 			eval "$("$brew_bin" shellenv)"
 			return 0
@@ -123,6 +124,30 @@ cmd_init() {
 	mkdir -p "$HOME/workspace"
 }
 
+# Keep sudo credentials fresh while the Homebrew installer runs. Its NONINTERACTIVE mode only uses
+# `sudo -n`, so the password must already be cached, and the Command Line Tools install can outlast the cache.
+# The loop exits by itself once the cache cannot be refreshed; stop_sudo_keepalive removes it on every path.
+start_sudo_keepalive() {
+	# The TERM trap makes a stopped loop exit 0, so bash does not report it as "Terminated".
+	( trap 'exit 0' TERM; while sleep 50; do sudo -n -v || exit; done ) &
+	SUDO_KEEPALIVE_PID=$!
+	trap 'stop_sudo_keepalive; exit 130' INT
+	trap stop_sudo_keepalive EXIT
+}
+
+stop_sudo_keepalive() {
+	if [ -n "${SUDO_KEEPALIVE_PID:-}" ]; then
+		# Kill the sleep the loop is blocked in, or it would linger until its timer ends.
+		{
+			pkill -P "$SUDO_KEEPALIVE_PID" || true
+			kill "$SUDO_KEEPALIVE_PID" || true
+			wait "$SUDO_KEEPALIVE_PID" || true
+		} 2>/dev/null
+		SUDO_KEEPALIVE_PID=""
+	fi
+	trap - EXIT INT
+}
+
 cmd_tools() {
 	if ! is_darwin; then
 		echo "Skipping tools: Homebrew setup is macOS only"
@@ -131,11 +156,20 @@ cmd_tools() {
 	heading "Installing Homebrew and the Brewfile packages"
 	confirm "Install the Brewfile packages? This may take a while." || return 0
 	local rc=0
+	load_brew_env
 	# -y must reach the Homebrew installer, which otherwise waits for a keypress.
 	if [ "$ASSUME_YES" -eq 1 ]; then
 		export NONINTERACTIVE=1
+		if ! command -v brew >/dev/null 2>&1; then
+			if ! sudo -v; then
+				echo "tools: sudo access is required to install Homebrew" >&2
+				return 1
+			fi
+			start_sudo_keepalive
+		fi
 	fi
 	bash "$DOTFILES/brew-install.sh" || rc=$?
+	stop_sudo_keepalive
 	# Homebrew may be installed without being on PATH yet, so later steps still need it.
 	load_brew_env
 	return "$rc"
