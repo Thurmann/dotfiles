@@ -2,13 +2,6 @@
 # Static and sandboxed checks of the shell, fish, mise and tool-config files.
 . "$(dirname "$0")/lib.sh"
 
-# lib.sh's errexit does not stop a test at its first failed assertion (the test runs
-# inside an && list), so a later passing assertion would hide it. Failing exits here.
-_fail() {
-	echo "  assertion failed: $*" >&2
-	exit 1
-}
-
 SHELL_FILES=".zshrc .zshenv .zprofile .bash_profile .exports .config/fish/config.fish
 .config/fish/alias.fish .config/fish/export.fish"
 
@@ -68,8 +61,11 @@ test_zshenv_does_not_source_aliases_or_functions() {
 }
 
 test_zshrc_sources_functions_and_aliases() {
-	assert_contains "$REPO_DIR/.zshrc" 'source.*\.functions'
-	assert_contains "$REPO_DIR/.zshrc" 'source.*\.aliases'
+	local name
+	for name in functions aliases; do
+		grep -Eq "(source|\.)[[:space:]].*\.$name" "$REPO_DIR/.zshrc" ||
+			_fail ".zshrc does not source ~/.$name"
+	done
 }
 
 test_bash_profile_has_no_usr_local_z_sh_path() {

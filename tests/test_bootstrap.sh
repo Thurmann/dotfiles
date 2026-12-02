@@ -2,13 +2,6 @@
 # Behavior of bootstrap.sh, run non-interactively (-y) inside the sandbox HOME.
 . "$(dirname "$0")/lib.sh"
 
-# lib.sh's errexit does not stop a test at its first failed assertion (the test runs
-# inside an && list), so a later passing assertion would hide it. Failing exits here.
-_fail() {
-	echo "  assertion failed: $*" >&2
-	exit 1
-}
-
 LINK_PAIRS=".aliases:.aliases .bash_profile:.bash_profile .exports:.exports .functions:.functions
 .vimrc:.vimrc .ideavimrc:.ideavimrc .zprofile:.zprofile .zshenv:.zshenv .zshrc:.zshrc
 .config/fish/config.fish:.config/fish/config.fish .config/fish/alias.fish:.config/fish/alias.fish
