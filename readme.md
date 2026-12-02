@@ -58,8 +58,6 @@ command twice does not create more backups.
   Quit iTerm2 first, or pass `--force` to import anyway. The repo does not use iTerm2's custom prefs
   folder because iTerm2 would then write all of its machine state, and anything secret in it, into this
   public repo. Paths under your home directory are stored as `@HOME@`.
-- **Ghostty**: `.config/ghostty/config` mirrors the iTerm2 profile and key map. Check it with
-  `ghostty +validate-config`.
 - **Zed**: `.config/zed/settings.json`.
 - **Git, SSH and gh**: `git/.gitconfig` and `git/ignore`, `ssh/config`, and `.config/gh/config.yml`. GitHub
   is used over SSH only.

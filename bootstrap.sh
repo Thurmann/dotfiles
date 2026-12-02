@@ -201,7 +201,7 @@ link_dotfiles() {
 		link_file "$DOTFILES/$name" "$HOME/$name"
 	done
 	for name in fish/config.fish fish/alias.fish fish/export.fish starship.toml mise/config.toml \
-		ghostty/config zed/settings.json gh/config.yml; do
+		zed/settings.json gh/config.yml; do
 		link_file "$DOTFILES/.config/$name" "$HOME/.config/$name"
 	done
 	link_file "$DOTFILES/nvim" "$HOME/.config/nvim"
