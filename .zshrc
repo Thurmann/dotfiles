@@ -14,10 +14,12 @@ plugins=(
     ssh-agent
 )
 
-autoload -Uz compinit
-compinit
-
-source "$ZSH/oh-my-zsh.sh"
+# oh-my-zsh runs compinit itself; only fall back to it when oh-my-zsh is missing
+if [ -f "$ZSH/oh-my-zsh.sh" ]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  autoload -Uz compinit && compinit
+fi
 
 export LANG=en_US.UTF-8
 
