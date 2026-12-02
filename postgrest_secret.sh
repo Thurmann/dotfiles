@@ -1,8 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-BLUE='\033[0;36m'
-NC='\033[0m'
-
+# Manage the PostgREST jwt-secret in the local postgrest config.
+POSTGREST_CONFIG="${POSTGREST_CONFIG:-$HOME/workspace/postgrest/postgrest.config}"
 
 create_secret() {
   LC_CTYPE=C tr -dc A-Za-z0-9 < /dev/urandom | head -c 32 | xargs
@@ -10,18 +9,18 @@ create_secret() {
 
 add_secret_to_config() {
     local secret="$1"
-    local config_file="/Users/christian/workspace/postgrest/postgrest.config"
+    local tmp_config
 
-    # Filter lines that don't start with "jwt-secret" and create a new file
-    grep -v '^jwt-secret' "$config_file" > temp_config
-    mv temp_config "$config_file"
-
-    # Add the new "jwt-secret" line
-    echo "jwt-secret = \"$secret\"" >> "$config_file"
+    # Drop the old jwt-secret line, then append the new one
+    tmp_config="$(mktemp)"
+    grep -v '^jwt-secret' "$POSTGREST_CONFIG" > "$tmp_config"
+    mv "$tmp_config" "$POSTGREST_CONFIG"
+    echo "jwt-secret = \"$secret\"" >> "$POSTGREST_CONFIG"
 }
 
 simple_request() {
-    export TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoidG9kb191c2VyIn0.U_cWS9TMG-Fr5vOeKnznuj4kkJ0-jeq9jNq1wnrXQHU"
+    # A JWT signed with the jwt-secret; supply it per run rather than storing it in the repo
+    TOKEN="${POSTGREST_TOKEN:?set POSTGREST_TOKEN to a JWT signed with the jwt-secret}"
     curl http://localhost:3000/todos -X POST \
          -H "Authorization: Bearer $TOKEN"   \
          -H "Content-Type: application/json" \
@@ -36,9 +35,8 @@ elif [ "$1" = "add_secret" ] && [ "$2" ]; then
     add_secret_to_config "$2"
 elif [ "$1" = "all" ]; then
     my_secret=$(create_secret)
-    echo "secret created: " $my_secret
+    echo "secret created: $my_secret"
     add_secret_to_config "$my_secret"
 else
-    echo "Usage: $0 {all|create|add_secret '$secret'}"
+    echo "Usage: $0 {all|create|request|add_secret <secret>}"
 fi
-
