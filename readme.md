@@ -9,5 +9,6 @@ things you don’t want or need. Don’t blindly use my settings unless you know
 
 * I would suggest checking out this repo to `~/workspace/dotfiles` 
 * Then you can run the following command and follow the guide: `sh bootstrap.sh`
+* `sh bootstrap.sh skills` clones `~/workspace/skills` if missing and symlinks its agent skills into `~/.agents/skills` and `~/.claude/skills`
 
 ###
