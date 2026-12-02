@@ -62,8 +62,14 @@ export_config() {
   done < <(find "$SRC_DIR" -type f -print0)
 }
 
+print_manual_hint() {
+  echo "Install JetBrains Toolbox and enable shell scripts, or install these plugins from Settings > Plugins:"
+  printf '  %s\n' "$@"
+}
+
+# A missing or failing idea launcher is not fatal: the ids are printed for manual install.
 install_plugins() {
-  local line
+  local line rc=0
   local ids=()
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line//[[:space:]]/}"
@@ -74,12 +80,15 @@ install_plugins() {
   if [[ ${#ids[@]} -eq 0 ]]; then
     return 0
   fi
-  if command -v idea >/dev/null 2>&1; then
-    idea installPlugins "${ids[@]}"
-  else
-    echo "idea command not found. Install JetBrains Toolbox and enable shell scripts, or install these"
-    echo "plugins from Settings > Plugins:"
-    printf '  %s\n' "${ids[@]}"
+  if ! command -v idea >/dev/null 2>&1; then
+    echo "idea command not found."
+    print_manual_hint "${ids[@]}"
+    return 0
+  fi
+  idea installPlugins "${ids[@]}" || rc=$?
+  if [[ $rc -ne 0 ]]; then
+    echo "warning: idea installPlugins failed (exit $rc)."
+    print_manual_hint "${ids[@]}"
   fi
 }
 
