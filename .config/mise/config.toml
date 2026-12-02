@@ -1,0 +1,8 @@
+[tools]
+java = ["temurin-21", "temurin-17", "temurin-11"]
+node = "lts"
+go = "latest"
+python = "3.12"
+gradle = "latest"
+kotlin = "latest"
+maven = "latest"

@@ -2,14 +2,11 @@
 
 export WORKSPACE="$HOME/workspace"
 
-#SPK
-export SPK_ROOT="/Users/christian/spk"
-export SPK_CONFIG_ROOT="/Users/christian/spk/spkconfig"
-export SPK_DATA="/Users/christian/spk/spkdata/"
-export SPK_LOG="/Users/christian/spk/spklog/"
-
-#Java
-
 #Go
 export GOPATH=$HOME/go
 export PATH=$PATH:$GOPATH/bin
+
+# Machine-specific exports (see exports.local.example) go in ~/.exports.local
+if [ -f "$HOME/.exports.local" ]; then
+  . "$HOME/.exports.local"
+fi

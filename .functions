@@ -1,11 +1,3 @@
-sdk-list() {
-  if [ "$1" = "java" ]; then
-    sdk list "$1" | grep "installed\|local only" | awk '$NF ~ /^[0-9]/ {print $NF}'
-  else
-    sdk list "$1" | grep -E '^\s*[*>]' | awk '$NF ~ /^[0-9]/ {print $NF}'
-  fi
-}
-
 # Recursively search file contents and list matches as path:line:text,
 # with paths relative to the current directory.
 # Up to 10 matches are printed directly. More open in a 10-row list driven by
