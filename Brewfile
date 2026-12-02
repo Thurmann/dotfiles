@@ -3,6 +3,7 @@
 
 # CLI tools
 brew 'bash-completion'
+brew 'bash-git-prompt'
 brew 'bob'
 brew 'cheat'
 brew 'coreutils'
