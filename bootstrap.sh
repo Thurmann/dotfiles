@@ -130,8 +130,15 @@ cmd_tools() {
 	fi
 	heading "Installing Homebrew and the Brewfile packages"
 	confirm "Install the Brewfile packages? This may take a while." || return 0
-	bash "$DOTFILES/brew-install.sh" || return 1
+	local rc=0
+	# -y must reach the Homebrew installer, which otherwise waits for a keypress.
+	if [ "$ASSUME_YES" -eq 1 ]; then
+		export NONINTERACTIVE=1
+	fi
+	bash "$DOTFILES/brew-install.sh" || rc=$?
+	# Homebrew may be installed without being on PATH yet, so later steps still need it.
 	load_brew_env
+	return "$rc"
 }
 
 # Install oh-my-zsh only when missing; CHSH and RUNZSH are off so the installer leaves the shell alone.
@@ -171,6 +178,15 @@ zsh_path() {
 	fi
 }
 
+# $SHELL is only the shell of the environment that started bootstrap, so ask the account on macOS.
+login_shell() {
+	if command -v dscl >/dev/null 2>&1; then
+		dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}'
+	else
+		echo "${SHELL:-}"
+	fi
+}
+
 set_default_shell() {
 	local zsh_bin
 	zsh_bin="$(zsh_path)"
@@ -178,10 +194,10 @@ set_default_shell() {
 		warn "zsh not found; skipping the default shell change"
 		return 1
 	fi
-	if ! grep -qx "$zsh_bin" /etc/shells 2>/dev/null; then
+	if ! grep -qxF "$zsh_bin" /etc/shells 2>/dev/null; then
 		echo "$zsh_bin" | sudo tee -a /etc/shells >/dev/null || return 1
 	fi
-	if [ "${SHELL:-}" != "$zsh_bin" ]; then
+	if [ "$(login_shell)" != "$zsh_bin" ]; then
 		chsh -s "$zsh_bin" || return 1
 	fi
 }
@@ -235,7 +251,7 @@ cmd_mise() {
 	heading "Installing mise runtimes"
 	if ! command -v mise >/dev/null 2>&1; then
 		warn "mise not found; run 'bootstrap.sh tools' first. Skipping"
-		return 0
+		return 1
 	fi
 	(cd "$HOME" && mise install)
 }
@@ -301,11 +317,11 @@ cmd_all() {
 	for step in init tools shell symlink mise github skills intellij iterm2 macos; do
 		if ! "cmd_$step"; then
 			warn "step '$step' failed; continuing"
-			FAILED_STEPS+=" $step"
+			FAILED_STEPS="${FAILED_STEPS:+$FAILED_STEPS }$step"
 		fi
 	done
 	if [ -n "$FAILED_STEPS" ]; then
-		warn "failed steps:$FAILED_STEPS"
+		echo "Failed steps: $FAILED_STEPS"
 		return 1
 	fi
 }
