@@ -17,9 +17,9 @@ alias mvndf='mvnd install -DskipTests -pl \!(find *schemas -maxdepth 0)'
 alias mvndin='mvnd -T 4 clean install'
 
 # Java
-alias java11='mise shell java@temurin-11 | source'
-alias java17='mise shell java@temurin-17 | source'
-alias java21='mise shell java@temurin-21 | source'
+alias java11 'mise shell java@temurin-11'
+alias java17 'mise shell java@temurin-17'
+alias java21 'mise shell java@temurin-21'
 
 # Docker
 alias docker-compose-dev='docker-compose -f ~/workspace/ace-docker-compose-dev/docker-compose.yml'

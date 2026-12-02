@@ -15,9 +15,11 @@ alias mvnskpp="mvn clean install -DskipTests && -Dpackaging=true"
 alias mvnf='mvn install -DskipTests -pl \!$(find *schemas -maxdepth 0)'
 
 # Java
-alias java11='eval "$(mise shell java@temurin-11)"'
-alias java17='eval "$(mise shell java@temurin-17)"'
-alias java21='eval "$(mise shell java@temurin-21)"'
+# No eval or $(...) here: mise activate makes `mise` a shell function that evals
+# the output of `mise shell` itself, so the exports land in the current shell.
+alias java11='mise shell java@temurin-11'
+alias java17='mise shell java@temurin-17'
+alias java21='mise shell java@temurin-21'
 alias javas='mise ls java'
 
 # Docker
