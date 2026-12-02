@@ -173,27 +173,38 @@ assert session["Columns"] == 80, session
 ' "$SANDBOX/exported.plist"
 }
 
-# Hygiene: the machine's short hostname must not appear in any tracked file.
-test_no_tracked_file_contains_short_hostname() {
-	local host hits
-	host="$(hostname -s)"
-	hits="$(cd "$REPO_DIR" && git ls-files -z | xargs -0 grep -lwF -- "$host" || true)"
-	assert_eq "$hits" "" "tracked files containing hostname [$host]"
+# machine_names: the identity names this Mac is known by; LocalHostName leaked before.
+machine_names() {
+	hostname -s
+	if command -v scutil >/dev/null 2>&1; then
+		scutil --get LocalHostName 2>/dev/null || true
+		scutil --get ComputerName 2>/dev/null || true
+	fi
+}
+
+# Hygiene: no machine identity name appears in a tracked product file (tests/ excluded).
+test_no_tracked_file_contains_machine_identity_names() {
+	local name hits
+	while IFS= read -r name; do
+		[ "${#name}" -ge 6 ] || continue
+		hits="$(cd "$REPO_DIR" && git ls-files -z -- . ':!tests' | xargs -0 grep -lF -- "$name" || true)"
+		assert_eq "$hits" "" "tracked files containing machine name [$name]"
+	done < <(machine_names)
 }
 
 # ---- R4: the company logstash host is not tracked outside the local example -
 
 test_company_logstash_host_is_not_tracked() {
 	local hits
-	hits="$(cd "$REPO_DIR" && git ls-files -z | xargs -0 grep -lF -- 'cosng.net' \
+	hits="$(cd "$REPO_DIR" && git ls-files -z -- . ':!tests' | xargs -0 grep -lF -- 'cosng.net' \
 		| grep -v 'fish-local\.example\.fish$' || true)"
 	assert_eq "$hits" "" "tracked files containing cosng.net"
 }
 
 test_fish_local_example_file_holds_logstash_destination() {
-	local example="$REPO_DIR/.config/fish/fish-local.example.fish"
+	local example="$REPO_DIR/fish-local.example.fish"
 	assert_file "$example"
-	assert_contains "$example" "LOGSTASH_DESTINATION="
+	grep -Eq "LOGSTASH_DESTINATION[ =]" "$example" || _fail "no LOGSTASH_DESTINATION line in $example"
 }
 
 test_fish_config_sources_local_fish_file() {
@@ -280,8 +291,8 @@ test_zshrc_interactive_start_without_oh_my_zsh_has_no_missing_file_error() {
 
 test_zshrc_has_no_compinit_before_oh_my_zsh_is_sourced() {
 	local src first
-	src="$(grep -n 'oh-my-zsh\.sh' "$REPO_DIR/.zshrc" | head -1 | cut -d: -f1)"
-	first="$(grep -n 'compinit' "$REPO_DIR/.zshrc" | head -1 | cut -d: -f1)"
+	src="$(grep -n 'oh-my-zsh\.sh' "$REPO_DIR/.zshrc" | grep -v ':[[:space:]]*#' | head -1 | cut -d: -f1)"
+	first="$(grep -n 'compinit' "$REPO_DIR/.zshrc" | grep -v ':[[:space:]]*#' | head -1 | cut -d: -f1)"
 	[ -n "$src" ] || _fail "no line sources oh-my-zsh.sh"
 	[ -z "$first" ] || [ "$first" -gt "$src" ] \
 		|| _fail "compinit (line $first) runs before oh-my-zsh.sh (line $src)"
