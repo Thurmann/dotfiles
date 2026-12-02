@@ -1,21 +1,34 @@
 # Bash Profile
 
-if [ -f $(brew --prefix)/etc/bash_completion ]; then
-    . $(brew --prefix)/etc/bash_completion
+if ! command -v brew >/dev/null 2>&1 && [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
-if [ -f "$(brew --prefix)/opt/bash-git-prompt/share/gitprompt.sh" ]; then
-    __GIT_PROMPT_DIR=$(brew --prefix)/opt/bash-git-prompt/share
-   source "$(brew --prefix)/opt/bash-git-prompt/share/gitprompt.sh"
+if command -v brew >/dev/null 2>&1; then
+    BREW_PREFIX="$(brew --prefix)"
+
+    if [ -f "$BREW_PREFIX/etc/bash_completion" ]; then
+        . "$BREW_PREFIX/etc/bash_completion"
+    fi
+
+    if [ -f "$BREW_PREFIX/opt/bash-git-prompt/share/gitprompt.sh" ]; then
+        __GIT_PROMPT_DIR="$BREW_PREFIX/opt/bash-git-prompt/share"
+        . "$BREW_PREFIX/opt/bash-git-prompt/share/gitprompt.sh"
+    fi
+
+    if [ -f "$BREW_PREFIX/etc/profile.d/z.sh" ]; then
+        . "$BREW_PREFIX/etc/profile.d/z.sh"
+    fi
 fi
 
 shopt -s expand_aliases
 
-# Source
-source ~/.compiled-exports
-source ~/.exports
-source ~/.functions
-source ~/.aliases
+for f in "$HOME/.compiled-exports" "$HOME/.exports" "$HOME/.functions" "$HOME/.aliases"; do
+    if [ -f "$f" ]; then
+        # shellcheck source=/dev/null
+        . "$f"
+    fi
+done
 
 # Case-insensitive globbing (used in pathname expansion)
 shopt -s nocaseglob;
@@ -29,11 +42,12 @@ shopt -s cdspell;
 # Add tab completion for SSH hostnames based on ~/.ssh/config, ignoring wildcards
 [ -e "$HOME/.ssh/config" ] && complete -o "default" -o "nospace" -W "$(grep "^Host" ~/.ssh/config | grep -v "[?*]" | cut -d " " -f2- | tr ' ' '\n')" scp sftp ssh;
 
-# z support
-. /usr/local/etc/profile.d/z.sh
+export PATH="$HOME/.local/bin:$PATH"
 
-export PATH="$HOME/.cargo/bin:$PATH"
+if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
+fi
 
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+if command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate bash)"
+fi

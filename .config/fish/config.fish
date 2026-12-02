@@ -5,8 +5,10 @@ source ~/.config/fish/alias.fish
 source ~/.config/fish/export.fish
 
 # Path
-set PATH /opt/homebrew/bin /opt/homebrew/sbin $PATH
-set PATH /usr/local/bin /usr/bin /bin /usr/sbin /sbin /usr/local/bin /usr/bin /bin /usr/sbin /sbin $PATH
+if test -d /opt/homebrew/bin
+    set PATH /opt/homebrew/bin /opt/homebrew/sbin $PATH
+end
+set PATH /usr/local/bin /usr/bin /bin /usr/sbin /sbin $PATH
 set PATH $HOME/workspace/dotfiles/bin $PATH
 
 # Fish syntax highlighting
@@ -35,5 +37,7 @@ set -g fish_color_valid_path --underline
 # My Starship
 starship init fish | source
 
-# Java 11
-java11
+# mise puts the managed Java, Go, Node, etc. on PATH
+if type -q mise
+    mise activate fish | source
+end

@@ -1,8 +1,8 @@
 # Aliases
-alias e='exa --icons --git -laTL 1'
+alias e='eza --icons --git -la --tree --level=1'
 
 # Maven
-alias mvnit="mvn -T 4clean install -Dintegration-test=true"
+alias mvnit="mvn -T 4 clean install -Dintegration-test=true"
 alias mvnp="mvn -T 4 clean install -Dpackaging=true"
 alias mvnitp="mvn -T 4 clean install -Dpackaging=true -Dintegration-test=true"
 alias mvnskp="mvn -T 4 clean install -DskipTests && ./deploy.sh"
@@ -17,12 +17,9 @@ alias mvndf='mvnd install -DskipTests -pl \!(find *schemas -maxdepth 0)'
 alias mvndin='mvnd -T 4 clean install'
 
 # Java
-alias java8='export JAVA_HOME=$JAVA_8_HOME'
-alias java8oracle='export JAVA_HOME=$JAVA_8_HOME_ORACLE'
-alias java11='export JAVA_HOME=$JAVA_11_HOME'
-alias java12='export JAVA_HOME=$JAVA_12_HOME'
-alias java17='export JAVA_HOME=$JAVA_17_HOME'
-alias java21='export JAVA_HOME=$JAVA_21_HOME'
+alias java11='mise shell java@temurin-11 | source'
+alias java17='mise shell java@temurin-17 | source'
+alias java21='mise shell java@temurin-21 | source'
 
 # Docker
 alias docker-compose-dev='docker-compose -f ~/workspace/ace-docker-compose-dev/docker-compose.yml'

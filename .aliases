@@ -1,5 +1,5 @@
 # Aliases
-alias lazyvimpath="cd ~/.local/share/nvim/lazy/LazyVim" 
+alias lazyvimpath="cd ~/.local/share/nvim/lazy/LazyVim"
 alias lgit="lazygit"
 alias lsa="ls -all"
 alias ft="search" # find text recursively, see search in .functions
@@ -14,11 +14,11 @@ alias mvnskp="mvn clean install -DskipTests"
 alias mvnskpp="mvn clean install -DskipTests && -Dpackaging=true"
 alias mvnf='mvn install -DskipTests -pl \!$(find *schemas -maxdepth 0)'
 
-# Java#
-alias java11='sdk use java "$(sdk list java | grep "installed\|local only" | grep "11" | awk "{print \$NF; exit}")"'
-alias java17='sdk use java "$(sdk list java | grep "installed\|local only" | grep "17" | awk "{print \$NF; exit}")"'
-alias java21='sdk use java "$(sdk list java | grep "installed\|local only" | grep "21" | awk "{print \$NF; exit}")"'
-alias javas='sdk list java | grep "installed\|local only"'
+# Java
+alias java11='eval "$(mise shell java@temurin-11)"'
+alias java17='eval "$(mise shell java@temurin-17)"'
+alias java21='eval "$(mise shell java@temurin-21)"'
+alias javas='mise ls java'
 
 # Docker
 alias docker-compose-dev='docker compose -f ~/workspace/ace-docker-compose-dev/docker-compose.yml'

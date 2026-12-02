@@ -1,0 +1,10 @@
+# Copy to ~/.exports.local and edit. Sourced at the end of ~/.exports.
+# Machine-specific values only; ~/.exports.local is not tracked.
+
+#SPK
+export SPK_ROOT="$HOME/spk"
+export SPK_CONFIG_ROOT="$HOME/spk/spkconfig"
+export SPK_DATA="$HOME/spk/spkdata/"
+export SPK_LOG="$HOME/spk/spklog/"
+
+export PATH="$HOME/.vdi-tools/bin:$PATH"
