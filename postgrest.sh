@@ -1,11 +1,11 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-BLUE='\033[0;36m'
-NC='\033[0m'
+# Local dev database password; override with POSTGRES_PASSWORD instead of editing this file.
+POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-postgres}"
 
 postgrest_init () {
     sudo docker run --name postgrest -p 5433:5432 \
-                    -e POSTGRES_PASSWORD=hemmeligheten \
+                    -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
                     -d postgres
 }
 
@@ -31,7 +31,7 @@ postgrest_setup_database() {
     grant usage on schema api to web_anon;
     grant select on api.todos to web_anon;
 
-    create role authenticator noinherit login password 'hemmeligheten';
+    create role authenticator noinherit login password '$POSTGRES_PASSWORD';
     grant web_anon to authenticator;
 
     create role todo_user nologin;
@@ -51,7 +51,7 @@ postgrest_setup_config() {
 
     # Write content to the config.txt file
     cat <<EOF > ~/workspace/postgrest/postgrest.config
-db-uri = "postgres://authenticator:hemmeligheten@0.0.0.0:5433/postgres"
+db-uri = "postgres://authenticator:$POSTGRES_PASSWORD@0.0.0.0:5433/postgres"
 db-schemas = "api"
 db-anon-role = "web_anon"
 EOF
@@ -60,7 +60,7 @@ EOF
 }
 
 postgrest_start_database() {
-  cd ~/workspace/postgrest/
+  cd ~/workspace/postgrest/ || exit 1
   postgrest postgrest.config
 }
 
