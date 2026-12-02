@@ -109,7 +109,8 @@ main() {
   target="$(find_ide_dir)"
   if [[ -z "$target" ]]; then
     echo "No IntelliJ IDEA config directory found under $JB_ROOT; start IntelliJ IDEA once, then rerun"
-    exit 0
+    echo "Install IntelliJ IDEA via JetBrains Toolbox, start it once, then run ./bootstrap.sh intellij"
+    exit 3
   fi
 
   if [[ "$1" == install ]]; then
