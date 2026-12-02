@@ -6,6 +6,7 @@
 # directory first on PATH, so nothing touches the real machine or network.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export REPO_DIR
 REAL_PATH="$PATH"
 
 # Creates the sandbox and exports SANDBOX, HOME, STUB_BIN and CALLS_LOG.
