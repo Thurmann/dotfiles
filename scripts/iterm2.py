@@ -120,13 +120,23 @@ def cmd_export(args):
     return 0
 
 
-def merged_prefs(repo_file):
+def merged_prefs(repo_file, current):
     """Overlay the allowlisted repo keys on the current prefs, restoring this machine's home."""
     with open(repo_file, "rb") as handle:
         repo = plistlib.load(handle)
     overlay = {key: value for key, value in repo.items() if key in ALLOWLIST}
     overlay = replace_home(overlay, PLACEHOLDER, home_dir())
-    return {**read_current_prefs(), **overlay}
+    return {**current, **overlay}
+
+
+# Keep the live prefs in a timestamped file in ~/Library/Preferences before import overwrites them.
+def backup_current_prefs():
+    folder = os.path.join(home_dir(), "Library", "Preferences")
+    os.makedirs(folder, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    path = os.path.join(folder, f"{DOMAIN}.{stamp}.bak.plist")
+    subprocess.run(["defaults", "export", DOMAIN, path], check=True)
+    print(f"backed up current preferences to {path}")
 
 
 def cmd_import(args):
@@ -136,7 +146,10 @@ def cmd_import(args):
     if iterm2_running() and not args.force:
         print("quit iTerm2 first (run from another terminal) or pass --force", file=sys.stderr)
         return 2
-    merged = merged_prefs(args.file)
+    current = read_current_prefs()
+    if current:
+        backup_current_prefs()
+    merged = merged_prefs(args.file, current)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "prefs.plist")
         write_plist(path, merged)
