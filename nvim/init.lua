@@ -1,17 +1,5 @@
--- Load LazyVim
+-- Select the native Ruff server before LazyVim loads its Python extra.
+vim.g.lazyvim_python_ruff = "ruff"
+
+-- Load LazyVim. Language servers are configured in lua/plugins/lsp.lua.
 require("config.lazy")
-
--- Language Server Protocol setup
-local lspconfig = require("lspconfig")
-
--- Kotlin LSP configuration
-local on_attach = function(client, bufnr)
-    require("lsp_signature").on_attach() -- Optional: Attach lsp_signature for function signature help
-end
-
-lspconfig.kotlin_language_server.setup({
-    on_attach = on_attach,
-    capabilities = vim.lsp.protocol.make_client_capabilities(), -- Use built-in capabilities
-})
-
--- Configure your other plugins and settings below...
