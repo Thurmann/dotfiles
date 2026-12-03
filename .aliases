@@ -31,5 +31,6 @@ alias dcddo='docker compose -f ~/workspace/ace-docker-compose-dev/docker-compose
 
 
 # iTerm2
-# New window from the "coding" arrangement (one tab, three zsh-profile panes)
-alias itc='/Applications/iTerm.app/Contents/Resources/utilities/it2 window arrange restore coding'
+# itr ("restore"): new window from the "coding" arrangement (one tab, three zsh-profile panes).
+# To replace the current window instead, use the itc function.
+alias itr='/Applications/iTerm.app/Contents/Resources/utilities/it2 window arrange restore coding'
