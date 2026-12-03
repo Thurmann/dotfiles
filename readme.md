@@ -65,6 +65,11 @@ command twice does not create more backups.
   them back from it. Close IntelliJ before running either one. IntelliJ must be set up first: install
   IntelliJ IDEA via JetBrains Toolbox, start it once so its config folder exists, then run
   `./bootstrap.sh intellij`. Without that folder the script exits with status 3 and the step fails.
+- **IntelliJ JDKs**: `python3 scripts/intellij_mise_jdks.py` points each Java SDK in IntelliJ's `jdk.table.xml`
+  at the mise-installed Temurin JDK with the same major version, installing it with mise if missing. SDK names
+  stay the same, so projects follow automatically. Quit IntelliJ first (it overwrites the file on exit), or pass
+  `--force`. `--dry-run` prints the plan and writes nothing; `--no-install` skips the mise install step.
+  The previous file is backed up as `jdk.table.xml.<timestamp>.bak` next to it, and the path is printed.
 - **iTerm2**: `scripts/iterm2.py export` saves an allowlist of preferences (profiles, key map, window
   arrangements) to `iterm2/com.googlecode.iterm2.plist`, and `scripts/iterm2.py import` applies them.
   Quit iTerm2 first, or pass `--force` to import anyway. Before an import overwrites existing settings,
