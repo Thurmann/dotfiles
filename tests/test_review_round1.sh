@@ -34,6 +34,13 @@ boot() {
 	bash "$REPO_DIR/bootstrap.sh" -y "$@" </dev/null >"$BOOT_OUT" 2>&1 || BOOT_RC=$?
 }
 
+# boot without any mise from the host: only the stubs and system dirs on PATH, and no Homebrew
+# install for load_brew_env to add back. `unstub mise` alone would fall through to a real mise.
+boot_without_host_mise() {
+	unstub mise
+	PATH="$STUB_BIN:/usr/bin:/bin:/usr/sbin:/sbin" BREW_CANDIDATES=/nonexistent boot "$@"
+}
+
 # ---- R1: scripts/github.sh requests the admin:public_key scope -------------
 
 GH_AUTH_STUB='
@@ -229,8 +236,7 @@ stub_git_clone() {
 test_all_reports_failed_steps_and_still_runs_later_steps() {
 	stub_brew 1
 	stub_git_clone
-	unstub mise
-	boot all
+	boot_without_host_mise all
 	[ "$BOOT_RC" -ne 0 ] || _fail "bootstrap all should exit non-zero"
 	assert_contains "$BOOT_OUT" "Failed steps:.*tools"
 	assert_contains "$BOOT_OUT" "Failed steps:.*mise"
@@ -240,8 +246,7 @@ test_all_reports_failed_steps_and_still_runs_later_steps() {
 
 # mise is removed rather than hidden: hide_command would still make command -v succeed.
 test_mise_step_fails_when_mise_is_missing() {
-	unstub mise
-	boot mise
+	boot_without_host_mise mise
 	[ "$BOOT_RC" -ne 0 ] || _fail "bootstrap mise should exit non-zero without mise"
 }
 
