@@ -57,7 +57,7 @@ command twice does not create more backups.
 
 - **Shell**: `.zshenv`, `.zprofile` and `.zshrc` for zsh, `.bash_profile` for bash, and `.config/fish/`
   for fish. Shared aliases and functions live in `.aliases`, `.functions` and `.exports`.
-- **mise**: `.config/mise/config.toml` pins the Java (Temurin 21, 25, 17 and 11; 21 is the
+- **mise**: `.config/mise/config.toml` pins the Java (Temurin 21, 25, 27, 17 and 11; 21 is the
   default), Node, Go, Python, Gradle, Kotlin, Scala and Maven versions.
 - **Neovim**: `nvim/` is the LazyVim config, linked to `~/.config/nvim`.
 - **IntelliJ**: `intellij/config/` holds the keymap, code style, colors and options as plain text, and
