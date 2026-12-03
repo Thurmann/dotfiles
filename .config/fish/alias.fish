@@ -21,6 +21,7 @@ alias java11 'mise shell java@temurin-11'
 alias java17 'mise shell java@temurin-17'
 alias java21 'mise shell java@temurin-21'
 alias java25 'mise shell java@temurin-25'
+alias java27 'mise shell java@temurin-27'
 
 # Docker
 alias docker-compose-dev='docker-compose -f ~/workspace/ace-docker-compose-dev/docker-compose.yml'

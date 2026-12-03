@@ -1,5 +1,5 @@
 [tools]
-java = ["temurin-21", "temurin-25", "temurin-17", "temurin-11"]
+java = ["temurin-21", "temurin-25", "temurin-27", "temurin-17", "temurin-11"]
 node = "lts"
 go = "latest"
 python = "3.12"
