@@ -136,4 +136,20 @@ test_shellcheck_passes_for_bootstrap() {
 	echo "  skip: neither shellcheck nor a local koalaman/shellcheck image is available"
 }
 
+# itc (as in "clear") replaces the current iTerm2 window with a fresh "coding" one; itr (as in
+# "restore", like `it2 window arrange restore`) opens the arrangement in a new window.
+test_itc_replaces_the_current_iterm2_window() {
+	bash -c '. "$REPO_DIR/.functions"; . "$REPO_DIR/.aliases"; declare -f itc' >"$SANDBOX/itc.txt" 2>&1 \
+		|| _fail "itc is not a function"
+	assert_contains "$SANDBOX/itc.txt" 'session close'
+	assert_contains "$SANDBOX/itc.txt" 'arrange restore coding'
+}
+
+test_itr_opens_the_coding_arrangement_in_a_new_window() {
+	bash -c 'shopt -s expand_aliases; . "$REPO_DIR/.functions"; . "$REPO_DIR/.aliases"; alias itr' \
+		>"$SANDBOX/itr.txt" 2>&1 || _fail "itr is not an alias"
+	assert_contains "$SANDBOX/itr.txt" 'window arrange restore coding'
+	assert_not_contains "$SANDBOX/itr.txt" 'session close'
+}
+
 run_tests
