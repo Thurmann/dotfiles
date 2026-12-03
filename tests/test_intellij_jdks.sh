@@ -347,4 +347,57 @@ XML
 	assert_eq "$(count_backups)" 0 "no change should mean no backup"
 }
 
+test_rewrites_every_jdk_root_and_drops_duplicates() {
+	setup_jdks
+	local f block mise_home count
+	f="$(table_of 2026.3)"
+	# Like the real file: homePath is on sdkman, but stale roots still point at an old /Library JDK.
+	cat <<'XML' | sed "s|@LIB@|/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home|g" >"$f"
+<application>
+  <component name="ProjectJdkTable">
+    <jdk version="2">
+      <name value="21" />
+      <type value="JavaSDK" />
+      <version value="Eclipse Temurin version 21.0.2" />
+      <homePath value="$USER_HOME$/.sdkman/candidates/java/21.0.2-tem" />
+      <roots>
+        <annotationsPath>
+          <root type="composite">
+            <root url="jar://$APPLICATION_HOME_DIR$/plugins/java/lib/resources/jdkAnnotations.jar!/" type="simple" />
+          </root>
+        </annotationsPath>
+        <classPath>
+          <root type="composite">
+            <root url="jrt://$USER_HOME$/.sdkman/candidates/java/21.0.2-tem!/java.base" type="simple" />
+            <root url="jrt://@LIB@!/java.base" type="simple" />
+            <root url="jrt://@LIB@!/java.sql" type="simple" />
+            <root url="jrt://@LIB@!/java.sql" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite">
+            <root url="jar://@LIB@/lib/src.zip!/java.base" type="simple" />
+            <root url="jar://$USER_HOME$/.sdkman/candidates/java/21.0.2-tem/lib/src.zip!/java.base" type="simple" />
+          </root>
+        </sourcePath>
+      </roots>
+      <additional />
+    </jdk>
+  </component>
+</application>
+XML
+	run_jdks
+	assert_eq "$JDK_STATUS" 0 "$JDK_OUT"
+	block="$(block_of "$f" 21)"
+	mise_home='$USER_HOME$/.local/share/mise/installs/java/temurin-21.0.9'
+	! printf '%s\n' "$block" | grep -qE 'sdkman|/Library/' || _fail "old JDK path left in block 21"
+	count="$(printf '%s\n' "$block" | grep -cF "jrt://$mise_home!/java.base")"
+	assert_eq "$count" 1 "java.base jrt root count"
+	count="$(printf '%s\n' "$block" | grep -cF "jrt://$mise_home!/java.sql")"
+	assert_eq "$count" 1 "java.sql jrt root count"
+	count="$(printf '%s\n' "$block" | grep -cF "jar://$mise_home/lib/src.zip!/java.base")"
+	assert_eq "$count" 1 "src.zip root count"
+	assert_contains "$f" '<root url="jar://$APPLICATION_HOME_DIR$/plugins/java/lib/resources/jdkAnnotations.jar!/"'
+}
+
 run_tests
