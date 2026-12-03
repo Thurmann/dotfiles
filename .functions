@@ -45,15 +45,16 @@ search() {
         cut -d: -f1,2
 }
 
-# Replace the current iTerm2 window with a new one from the "coding" arrangement
-# (see the itc alias). The new window opens first, then the old window's panes
-# close one at a time: closing the whole window asks to confirm closing multiple
-# sessions. This shell's pane goes last, since closing it ends this function.
-itr() {
+# itc ("clear"): replace the current iTerm2 window with a new one from the "coding"
+# arrangement (the itr alias opens one without closing anything). The new window
+# opens first, then the old window's panes close one at a time: closing the whole
+# window asks to confirm closing multiple sessions. This shell's pane goes last,
+# since closing it ends this function.
+itc() {
     local it2=/Applications/iTerm.app/Contents/Resources/utilities/it2
     local me window session
     if [ -z "$ITERM_SESSION_ID" ]; then
-        echo "itr: not running inside iTerm2"
+        echo "itc: not running inside iTerm2"
         return 1
     fi
 
@@ -61,7 +62,7 @@ itr() {
     window=$("$it2" session list --format '\(id) \(tab.window.id)' |
         awk -v id="$me" '$1 == id {print $2}')
     if [ -z "$window" ]; then
-        echo "itr: could not find this iTerm2 window"
+        echo "itc: could not find this iTerm2 window"
         return 1
     fi
 
