@@ -36,4 +36,13 @@ test_java25_alias_switches_with_mise_in_zsh_bash_and_fish() {
 	assert_contains "$REPO_DIR/.config/fish/alias.fish" "^alias java25 'mise shell java@temurin-25'"
 }
 
+test_mise_config_provides_java_27() {
+	assert_contains "$REPO_DIR/.config/mise/config.toml" '"temurin-27"'
+}
+
+test_java27_alias_switches_with_mise_in_zsh_bash_and_fish() {
+	assert_contains "$REPO_DIR/.aliases" "^alias java27='mise shell java@temurin-27'"
+	assert_contains "$REPO_DIR/.config/fish/alias.fish" "^alias java27 'mise shell java@temurin-27'"
+}
+
 run_tests
