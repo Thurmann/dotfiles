@@ -22,6 +22,9 @@ VERSION_RE = re.compile(r'<version value="([^"]*)"')
 HOME_RE = re.compile(r'<homePath value="([^"]*)"')
 VERSION_SUB_RE = re.compile(r'(<version value=")[^"]*(")')
 RELEASE_RE = re.compile(r'^JAVA_VERSION="([^"]+)"', re.M)
+JRT_ROOT_RE = re.compile(r'jrt://[^"!]*!/')
+SRC_ROOT_RE = re.compile(r'(jar|file)://[^"!]*?/lib/src\.zip(?=[!"])')
+ROOT_LINE_RE = re.compile(r'\s*<root url="[^"]*" type="simple" />$')
 
 Ctx = namedtuple("Ctx", "home mise_dir install")
 Entry = namedtuple("Entry", "text skipped")
@@ -135,10 +138,27 @@ def release_version(home):
 
 
 def repoint(block, old_home, new_home, version):
+    """Points homePath and every JDK root at new_home, then drops duplicate roots."""
     block = block.replace(old_home, new_home)
+    block = JRT_ROOT_RE.sub(lambda m: f"jrt://{new_home}!/", block)
+    block = SRC_ROOT_RE.sub(lambda m: f"{m.group(1)}://{new_home}/lib/src.zip", block)
     if version:
         block = VERSION_SUB_RE.sub(lambda m: m.group(1) + f"Eclipse Temurin version {version}" + m.group(2), block, 1)
-    return block
+    return drop_duplicate_roots(block)
+
+
+def drop_duplicate_roots(block):
+    """Removes a simple root line that repeats an earlier one in the same composite root."""
+    kept, seen = [], set()
+    for line in block.split("\n"):
+        if '<root type="composite">' in line:
+            seen = set()
+        elif ROOT_LINE_RE.match(line):
+            if line in seen:
+                continue
+            seen.add(line)
+        kept.append(line)
+    return "\n".join(kept)
 
 
 def rewrite_block(block, ctx):
