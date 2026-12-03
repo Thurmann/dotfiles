@@ -287,6 +287,8 @@ cmd_mise() {
 		warn "mise not found; run 'bootstrap.sh tools' first. Skipping"
 		return 1
 	fi
+	# mise install reads the global config, so link it here: the step must work without the symlink step.
+	link_file "$DOTFILES/.config/mise/config.toml" "$HOME/.config/mise/config.toml"
 	(cd "$HOME" && mise install)
 }
 
