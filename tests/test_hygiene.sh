@@ -195,6 +195,31 @@ test_brewfile_drops_removed_entries() {
 	done
 }
 
+# assert_brewfile_lacks NAME...: no Brewfile line names any NAME in quotes.
+assert_brewfile_lacks() {
+	local name
+	for name in "$@"; do
+		assert_no_match "$BREWFILE" "[\"']${name//./\\.}[\"']"
+	done
+}
+
+# mise provides these runtimes, oh-my-zsh clones its own zsh plugins, Mason
+# installs the Kotlin language server, macOS ships curl, OrbStack runs Docker.
+test_brewfile_drops_duplicated_tools() {
+	assert_brewfile_lacks go node python maven zsh-autosuggestions \
+		zsh-syntax-highlighting kotlin-language-server bob vim curl docker-desktop \
+		postgresql@14
+}
+
+test_brewfile_drops_unused_tools() {
+	assert_brewfile_lacks coreutils whisper.cpp jj git-flow kubeseal openshift-cli \
+		speedtest-cli telnet unbound thefuck wget gleam zls mysql postgrest metals
+}
+
+test_brewfile_drops_unused_editors() {
+	assert_brewfile_lacks zed cursor visual-studio-code
+}
+
 test_brewfile_lists_mise_eza_and_jetbrains_toolbox() {
 	local name
 	for name in mise eza jetbrains-toolbox; do
@@ -206,8 +231,8 @@ test_brewfile_has_no_plain_docker_cask() {
 	assert_no_match "$BREWFILE" "^cask[[:space:]]+[\"']docker[\"']"
 }
 
-test_brewfile_lists_docker_desktop() {
-	assert_match "$BREWFILE" "[\"']docker-desktop[\"']"
+test_brewfile_lists_orbstack() {
+	assert_match "$BREWFILE" "[\"']orbstack[\"']"
 }
 
 test_brew_install_does_not_use_system_ruby() {
