@@ -103,6 +103,19 @@ test_github_skips_key_upload_when_already_registered() {
 	setup_github; run_github; assert_not_called "ssh-key add"
 }
 
+# Regression: with `gh ssh-key list | grep -q` under pipefail, grep exits at the
+# first match and a long listing makes gh fail with SIGPIPE, so the registered
+# key looked missing and was uploaded again.
+test_github_skips_key_upload_when_registered_key_heads_a_long_listing() {
+	setup_github
+	local i
+	for ((i = 0; i < 4000; i++)); do echo "other AAAAC3NzaC1lZDI1NTE5AAAAIOther$i"; done \
+		>>"$GH_FIXTURES/ssh-keys.txt"
+	# Like the real gh, the listing fails when its reader closes the pipe early.
+	stub gh "${GH_STUB/cat \"\$GH_FIXTURES\/ssh-keys.txt\"/exec cat \"\$GH_FIXTURES/ssh-keys.txt\"}"
+	run_github; assert_not_called "ssh-key add"
+}
+
 test_github_clones_listed_repos_over_ssh() {
 	setup_github; run_github
 	assert_called "clone git@github.com:me/alpha.git $SANDBOX/ws/alpha$"
