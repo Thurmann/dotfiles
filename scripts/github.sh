@@ -49,10 +49,13 @@ ensure_key() {
 }
 
 upload_key() {
-    local body
+    local body keys
     body="$(awk '{print $2}' "$KEY.pub")"
+    # Read the whole listing first: piping into grep -q under pipefail can fail
+    # gh with SIGPIPE. A failed listing falls through to the add attempt.
+    keys="$(gh ssh-key list)" || keys=""
     # Compare the key body, not the whole line, so the comment does not matter.
-    if gh ssh-key list | grep -qF -- "$body"; then
+    if grep -qF -- "$body" <<<"$keys"; then
         return 0
     fi
     if ! gh ssh-key add "$KEY.pub" --title "$HOST_NAME"; then
