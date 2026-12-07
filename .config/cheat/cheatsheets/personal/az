@@ -1,0 +1,71 @@
+---
+syntax: bash
+tags: [ azure, cloud ]
+---
+# zsh treats [ * ? specially: keep --query, -o jsonpath=... and custom-columns in quotes.
+# --query is JMESPath: look at the raw JSON first (-o json), then pick fields.
+
+# ---- Account and login ----
+az login
+az account show -o table
+az account list -o table
+az account set --subscription <subscription-name-or-id>
+
+# ---- Resource groups and resources ----
+az group list -o table
+az group show -n <rg> --query tags
+az resource list -g <rg> -o table
+az resource list -g <rg> --query "[].{name:name, type:type, location:location}" -o table
+# AKS creates a node group MC_<rg>_<cluster>_<region> for its VMs, disks and load balancer
+az resource list -g MC_<rg>_<cluster>_<region> -o table
+
+# ---- AKS ----
+# Point kubectl at the cluster (after creating it, or on another machine)
+az aks get-credentials -g <rg> -n <cluster> --context <cluster>
+az aks list -o table
+az aks show -g <rg> -n <cluster> \
+  --query "{k8s:kubernetesVersion, tier:sku.tier, nodes:agentPoolProfiles[0].count, size:agentPoolProfiles[0].vmSize, fqdn:fqdn}" -o table
+az aks show -g <rg> -n <cluster> --query identity
+az aks nodepool list -g <rg> --cluster-name <cluster> -o table
+az aks get-upgrades -g <rg> -n <cluster> -o table
+az vmss list -g MC_<rg>_<cluster>_<region> -o table
+# Outbound IPs of the cluster (for database firewall rules)
+az aks show -g <rg> -n <cluster> \
+  --query "networkProfile.loadBalancerProfile.effectiveOutboundIPs[].id" -o tsv
+
+# ---- Networking ----
+az network public-ip show -g <rg> -n <public-ip> \
+  --query "{ip:ipAddress, attachedTo:ipConfiguration.id}" -o json
+az network public-ip list -o table
+
+# ---- Container registry (ACR) ----
+az acr login -n <registry>
+az acr repository list -n <registry> -o table
+az acr repository show-tags -n <registry> --repository <repo> -o table
+az acr manifest list-metadata -r <registry> -n <repo> -o table
+
+# ---- PostgreSQL flexible server ----
+az postgres flexible-server show -g <rg> -n <server> \
+  --query "{state:state, version:version, sku:sku.name, storageGB:storage.storageSizeGb, fqdn:fullyQualifiedDomainName}" -o table
+az postgres flexible-server firewall-rule list -g <rg> --server-name <server> -o table
+az postgres flexible-server parameter show -g <rg> --server-name <server> --name max_connections -o table
+
+# ---- Disks ----
+az disk list -g <rg> -o table
+
+# ---- Identity and RBAC ----
+az role assignment list --all --query "[].{who:principalName, role:roleDefinitionName, scope:scope}" -o table
+az role assignment list --assignee <principal-id> --all -o table
+az role definition list --name "<role name>" --query "[0].permissions"
+az identity show -g <rg> -n <identity> -o table
+az identity federated-credential list -g <rg> --identity-name <identity> -o table
+
+# ---- Activity, quota and VM sizes ----
+az monitor activity-log list --offset 1d \
+  --query "[].{time:eventTimestamp, op:operationName.localizedValue, status:status.value}" -o table
+az vm list-usage -l <region> -o table
+# Is a VM size offered to this subscription in a region? (blocked = NotAvailableForSubscription)
+az vm list-skus -l <region> --size <vm-size> --all \
+  --query "[0].{family:family, blocked:restrictions[?type=='Location'].reasonCode}" -o json
+
+# Costs: Azure Portal -> Cost Management -> Cost analysis, grouped by resource group.

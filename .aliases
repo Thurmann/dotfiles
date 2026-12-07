@@ -2,6 +2,8 @@
 alias lazyvimpath="cd ~/.local/share/nvim/lazy/LazyVim"
 alias lgit="lazygit"
 alias lsa="ls -all"
+alias ez="eza -laTh --level=2 --git --icons"
+alias ezd="eza -laTh --git --icons"
 alias ft="search" # find text recursively, see search in .functions
 
 # Maven

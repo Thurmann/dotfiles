@@ -1,0 +1,64 @@
+---
+syntax: bash
+tags: [ git ]
+---
+# ---- Branches ----
+git switch -c <branch>                         # create and switch
+git switch <branch>
+git branch -vv                                 # with upstream and ahead/behind
+git branch -d <branch>
+git push -u origin <branch>
+git fetch --prune
+
+# ---- Inspect ----
+git status -sb
+git log --oneline --graph --decorate -20
+git log -p -- <file>
+git log -S "<text>"                            # commits that add or remove <text>
+git blame -L <start>,<end> <file>
+git diff --staged
+git diff main...HEAD                           # what this branch adds
+
+# ---- Stage and commit ----
+git add -p
+git restore --staged <file>                    # unstage
+git restore <file>                             # discard working-tree changes
+git commit --amend --no-edit                   # only before pushing
+git commit --fixup <sha> && git rebase -i --autosquash <base>
+
+# ---- Undo ----
+git revert <sha>
+git reset --soft HEAD~1                        # undo last commit, keep changes staged
+git reflog                                     # find lost commits
+
+# ---- Stash ----
+git stash push -m "<message>"
+git stash list
+git stash pop
+
+# ---- Remotes ----
+git remote -v
+git remote set-url origin git@github.com:<owner>/<repo>.git   # switch HTTPS to SSH
+
+# ---- Worktrees ----
+git worktree add ../<dir> <branch>
+git worktree list
+git worktree remove ../<dir>
+
+# ---- Config ----
+git config --global --list --show-origin
+git config --global user.name "<name>"
+git config --global user.email "<email>"
+git config --global init.defaultBranch main
+
+# ---- Sign commits with an SSH key ----
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/<key>.pub
+git config --global commit.gpgsign true
+# Verify signatures locally: list trusted keys as "<email> <public key>"
+echo "<email> $(cat ~/.ssh/<key>.pub)" >> ~/.config/git/allowed_signers
+git config --global gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers
+git log --show-signature -1
+
+# ---- Use a specific SSH key for one repo ----
+git config core.sshCommand "ssh -i ~/.ssh/<key> -o IdentitiesOnly=yes"

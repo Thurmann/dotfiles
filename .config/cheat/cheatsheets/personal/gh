@@ -1,0 +1,58 @@
+---
+syntax: bash
+tags: [ github, git ]
+---
+# ---- Auth ----
+gh auth login
+gh auth status
+gh auth refresh -s admin:public_key            # add a scope, e.g. to manage SSH keys
+
+# ---- Repos ----
+gh repo clone <owner>/<repo>
+gh repo create <name> --private --source=. --push
+gh repo view --web
+gh repo list <owner> --limit 100
+
+# ---- Pull requests ----
+gh pr create --fill
+gh pr create --base main --title "<title>" --body "<body>" --draft
+gh pr list
+gh pr status
+gh pr view <number> --web
+gh pr checkout <number>
+gh pr diff <number>
+gh pr checks <number> --watch
+gh pr review <number> --approve
+gh pr merge <number> --squash --delete-branch
+gh pr edit <number> --add-label <label>
+
+# ---- Issues ----
+gh issue create --title "<title>" --body "<body>"
+gh issue list --assignee @me
+gh issue view <number>
+
+# ---- Actions ----
+gh run list --workflow=<workflow>.yml -L 5
+gh run watch
+gh run view <run-id> --log-failed
+gh run rerun <run-id> --failed
+gh workflow run <workflow>.yml -f <input>=<value>
+gh variable list
+gh variable get <NAME>
+gh variable list --env <environment>
+gh secret set <NAME>                           # reads the value from stdin
+
+# ---- SSH keys ----
+gh ssh-key list
+gh ssh-key add ~/.ssh/<key>.pub --title "<machine>"
+gh ssh-key add ~/.ssh/<key>.pub --type signing --title "<machine> signing"
+
+# ---- API ----
+gh api user
+gh api repos/<owner>/<repo>/actions/oidc/customization/sub
+gh api --paginate user/repos --jq '.[].full_name'
+
+# ---- Labels and releases ----
+gh label list
+gh label create <name> --color <hex> --description "<text>"
+gh release create v<version> --generate-notes

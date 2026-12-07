@@ -1,0 +1,50 @@
+---
+syntax: bash
+tags: [ ssh, git, github ]
+---
+# ---- Create a key ----
+ssh-keygen -t ed25519 -C "<email>" -f ~/.ssh/<key>
+ssh-keygen -y -f ~/.ssh/<key>                  # print the public key of a private key
+ssh-keygen -lf ~/.ssh/<key>.pub                # fingerprint
+ssh-keygen -p -f ~/.ssh/<key>                  # change the passphrase
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/<key>
+
+# ---- Agent and macOS keychain ----
+eval "$(ssh-agent -s)"
+ssh-add --apple-use-keychain ~/.ssh/<key>      # store the passphrase in the keychain
+ssh-add -l                                     # loaded keys
+ssh-add -D                                     # remove all loaded keys
+
+# ---- ~/.ssh/config entry ----
+# Host github.com
+#   HostName github.com
+#   User git
+#   IdentityFile ~/.ssh/<key>
+#   IdentitiesOnly yes
+#   AddKeysToAgent yes
+#   UseKeychain yes
+
+# ---- Add the key to GitHub and test it ----
+pbcopy < ~/.ssh/<key>.pub                      # then GitHub -> Settings -> SSH keys
+gh ssh-key add ~/.ssh/<key>.pub --title "<machine>"
+gh ssh-key add ~/.ssh/<key>.pub --type signing --title "<machine> signing"
+ssh -T git@github.com
+git remote set-url origin git@github.com:<owner>/<repo>.git
+
+# ---- Use the key for git commit signing (see: cheat git) ----
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/<key>.pub
+git config --global commit.gpgsign true
+
+# ---- Connect and copy ----
+ssh -i ~/.ssh/<key> <user>@<host>
+ssh -v <user>@<host>                           # debug which keys are tried
+ssh-copy-id -i ~/.ssh/<key>.pub <user>@<host>
+ssh -L <local-port>:localhost:<remote-port> <user>@<host>   # local port forward
+ssh -J <jump-user>@<jump-host> <user>@<host>   # through a jump host
+scp <file> <user>@<host>:<path>
+rsync -avz <dir>/ <user>@<host>:<path>/
+
+# ---- Known hosts ----
+ssh-keygen -R <host>                           # forget a changed host key
+ssh-keyscan github.com >> ~/.ssh/known_hosts

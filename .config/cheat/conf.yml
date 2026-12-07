@@ -1,0 +1,27 @@
+---
+# cheat (https://github.com/cheat/cheat) config, linked to ~/.config/cheat/conf.yml
+# by `bootstrap.sh symlink`. Run `cheat -l` to list sheets, `cheat <name>` to view one
+# and `cheat -e <name>` to edit or create one.
+
+# Used by 'cheat -e'. $VISUAL or $EDITOR win over this.
+editor: nvim
+
+colorize: true
+style: monokai
+formatter: terminal256
+
+pager: less -FRX
+
+# Later paths win when two sheets share a name.
+cheatpaths:
+  # Linked from the dotfiles repo, so sheets created here are tracked by git.
+  - name: personal
+    path: ~/.config/cheat/cheatsheets/personal
+    tags: [ personal ]
+    readonly: false
+
+  # Machine-local sheets that do not belong in the public repo. Create the folder to use it.
+  - name: work
+    path: ~/.config/cheat/cheatsheets/work
+    tags: [ work ]
+    readonly: false

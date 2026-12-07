@@ -79,6 +79,9 @@ command twice does not create more backups.
   folder because iTerm2 would then write all of its machine state, and anything secret in it, into this
   public repo. Paths under your home directory are stored as `@HOME@`.
 - **Zed**: `.config/zed/settings.json`.
+- **cheat**: `.config/cheat/conf.yml` and the personal cheatsheets in `.config/cheat/cheatsheets/personal`
+  (`az`, `kubectl`, `gh`, `git`, `ssh`) are linked into `~/.config/cheat`. Run `cheat -l` to list them,
+  `cheat <name>` to view one and `cheat -e <name>` to add or edit one; new sheets land in the repo.
 - **Git, SSH and gh**: `git/.gitconfig` and `git/ignore`, `ssh/config`, and `.config/gh/config.yml`. GitHub
   is used over SSH only.
 - **Claude Code**: `claude/settings.json` is copied to `~/.claude/settings.json` only when that file does

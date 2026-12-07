@@ -1,0 +1,73 @@
+---
+syntax: bash
+tags: [ kubernetes, k8s ]
+---
+# Use -n <namespace> on every command, or set a default namespace for the context:
+kubectl config set-context --current --namespace=<namespace>
+
+# ---- Contexts and cluster ----
+kubectl config get-contexts
+kubectl config current-context
+kubectl config use-context <context>
+kubectl get nodes -o wide
+kubectl top nodes
+kubectl get ns
+
+# ---- What is running ----
+kubectl -n <namespace> get all
+kubectl -n <namespace> get pods -o wide
+kubectl -n <namespace> top pods
+kubectl -n <namespace> get pods -w              # watch, Ctrl+C to stop
+
+# ---- Why is something unhealthy ----
+kubectl -n <namespace> describe pod <pod>       # events at the bottom: pull, probe, scheduling errors
+kubectl -n <namespace> describe pod -l app=<app>
+kubectl -n <namespace> get events --sort-by=.lastTimestamp
+
+# ---- Logs ----
+kubectl -n <namespace> logs deploy/<deployment> -f
+kubectl -n <namespace> logs deploy/<deployment> --tail=20
+kubectl -n <namespace> logs <pod> --previous    # the last crashed run
+kubectl -n <namespace> logs -l app=<app> --all-containers --prefix
+
+# ---- Config and secrets ----
+kubectl -n <namespace> get configmap <name> -o yaml
+# A Secret's keys (values are base64)
+kubectl -n <namespace> get secret <name> -o jsonpath='{.data}' | tr ',' '\n' | cut -d: -f1
+# One decoded value
+kubectl -n <namespace> get secret <name> -o jsonpath='{.data.<KEY>}' | base64 --decode
+
+# ---- Networking ----
+kubectl -n <namespace> get svc,ingress
+kubectl -n <namespace> describe ingress <ingress>
+kubectl -n <namespace> get endpointslices
+kubectl -n <namespace> get ingress <ingress> -o jsonpath='{.metadata.annotations}' | tr ',' '\n'
+# Reach a service without an Ingress, from localhost
+kubectl -n <namespace> port-forward deploy/<deployment> <local-port>:<pod-port>
+
+# ---- Change things ----
+kubectl -n <namespace> scale deploy/<deployment> --replicas=2
+kubectl -n <namespace> rollout restart deploy/<deployment>
+kubectl -n <namespace> rollout status deploy/<deployment>
+kubectl -n <namespace> rollout history deploy/<deployment>
+kubectl -n <namespace> rollout undo deploy/<deployment>
+kubectl -n <namespace> delete pod -l app=<app>  # the Deployment recreates it
+kubectl apply -f <file-or-dir>
+kubectl diff -f <file-or-dir>
+
+# ---- Debug from inside the cluster ----
+kubectl -n <namespace> exec -it <pod> -- sh
+# Throwaway pod in the cluster network, removed on exit
+kubectl -n <namespace> run debug --rm -it --image=busybox:1.36 -- sh
+#   nslookup <service>
+#   wget -qO- http://<service>:<port>/actuator/health
+
+# ---- Storage, CRDs and operators ----
+kubectl -n <namespace> get pvc
+kubectl api-resources
+kubectl get crd
+kubectl explain <resource>.spec
+# Strimzi Kafka: kubectl -n <namespace> get kafka,kafkanodepool,kafkatopic
+# cert-manager: kubectl -n <namespace> get certificate,certificaterequest,order
+
+# Never: kubectl delete ns <namespace> (deletes its volumes and Secrets too)
