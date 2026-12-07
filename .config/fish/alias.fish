@@ -1,5 +1,7 @@
 # Aliases
 alias e='eza --icons --git -la --tree --level=1'
+alias ez 'eza -laTh --level=2 --git --icons'
+alias ezd 'eza -laTh --git --icons'
 
 # Maven
 alias mvnit="mvn -T 4 clean install -Dintegration-test=true"
