@@ -36,7 +36,7 @@ test_cheat_lists_every_personal_sheet() {
 	boot_symlink
 	run_cheat -l -t personal >"$SANDBOX/list.txt" 2>&1 || _fail "cheat -l failed: $(cat "$SANDBOX/list.txt")"
 	local sheet
-	for sheet in az kubectl gh git ssh svive; do
+	for sheet in az kubectl gh git ssh keyboard; do
 		assert_contains "$SANDBOX/list.txt" "^$sheet "
 	done
 }
@@ -72,17 +72,17 @@ test_ssh_sheet_shows_ed25519_keygen() {
 	assert_sheet_has ssh 'ssh-keygen -t ed25519'
 }
 
-test_svive_sheet_shows_function_row() {
+test_keyboard_sheet_shows_function_row() {
 	boot_symlink
-	assert_sheet_has svive 'F3    Mission Control'
+	assert_sheet_has keyboard 'F3    Mission Control'
 }
 
-test_svive_sheet_is_tagged_keyboard_and_shortcuts() {
+test_keyboard_sheet_is_tagged_keyboard_and_shortcuts() {
 	boot_symlink
 	local tag
 	for tag in keyboard shortcuts; do
 		run_cheat -l -t "$tag" >"$SANDBOX/$tag.txt" 2>&1 || _fail "cheat -l -t $tag failed: $(cat "$SANDBOX/$tag.txt")"
-		assert_contains "$SANDBOX/$tag.txt" "^svive "
+		assert_contains "$SANDBOX/$tag.txt" "^keyboard "
 	done
 }
 

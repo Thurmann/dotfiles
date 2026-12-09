@@ -80,7 +80,7 @@ command twice does not create more backups.
   public repo. Paths under your home directory are stored as `@HOME@`.
 - **Zed**: `.config/zed/settings.json`.
 - **cheat**: `.config/cheat/conf.yml` and the personal cheatsheets in `.config/cheat/cheatsheets/personal`
-  (`az`, `kubectl`, `gh`, `git`, `ssh`, `svive`) are linked into `~/.config/cheat`. Run `cheat -l` to list them,
+  (`az`, `kubectl`, `gh`, `git`, `ssh`, `keyboard`) are linked into `~/.config/cheat`. Run `cheat -l` to list them,
   `cheat <name>` to view one and `cheat -e <name>` to add or edit one; new sheets land in the repo.
 - **Git, SSH and gh**: `git/.gitconfig` and `git/ignore`, `ssh/config`, and `.config/gh/config.yml`. GitHub
   is used over SSH only.
