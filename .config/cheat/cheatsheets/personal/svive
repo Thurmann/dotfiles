@@ -1,0 +1,19 @@
+---
+syntax: text
+tags: [ keyboard, shortcuts ]
+---
+# SVIVE Strike 7: function row in Mac mode (direct press)
+
+Key   Action                                   Notes
+F1    Screen brightness down                   Built-in Apple displays; external monitors may need a third-party app
+F2    Screen brightness up                     Built-in Apple displays
+F3    Mission Control                          All open windows and desktops
+F4    Launchpad / Spotlight                    Depends on the macOS version
+F5    Keyboard backlight down / Dictation      Usually ignored; RGB is set onboard (Fn + Up/Down or Fn + [ ])
+F6    Keyboard backlight up / Do Not Disturb   Usually ignored, or toggles Focus on newer macOS
+F7    Previous track                           Rewind or skip to the previous song/video
+F8    Play / Pause                             Start or pause media playback
+F9    Next track                               Skip to the next song/video
+F10   Mute                                     Mute system audio
+F11   Volume down                              Lower system volume
+F12   Volume up                                Raise system volume
