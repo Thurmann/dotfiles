@@ -86,6 +86,10 @@ command twice does not create more backups.
   is used over SSH only.
 - **Claude Code**: `claude/settings.json` is copied to `~/.claude/settings.json` only when that file does
   not exist yet, so later changes made by Claude Code are kept.
+- **Agent rules**: `.config/agents/AGENTS.md` holds the rules for every coding agent in every project
+  (never commit to or rewrite the default branch; anything goes on your own branches). It is linked to
+  `~/.config/agents/AGENTS.md` and `~/.codex/AGENTS.md`, and `claude/CLAUDE.md`, linked to
+  `~/.claude/CLAUDE.md`, imports it.
 
 ## Machine-local files
 

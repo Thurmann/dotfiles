@@ -251,12 +251,14 @@ link_dotfiles() {
 		link_file "$DOTFILES/$name" "$HOME/$name"
 	done
 	for name in fish/config.fish fish/alias.fish fish/export.fish starship.toml mise/config.toml \
-		zed/settings.json gh/config.yml cheat/conf.yml cheat/cheatsheets/personal; do
+		zed/settings.json gh/config.yml cheat/conf.yml cheat/cheatsheets/personal agents/AGENTS.md; do
 		link_file "$DOTFILES/.config/$name" "$HOME/.config/$name"
 	done
 	link_file "$DOTFILES/nvim" "$HOME/.config/nvim"
 	link_file "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
 	link_file "$DOTFILES/git/ignore" "$HOME/.config/git/ignore"
+	link_file "$DOTFILES/.config/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+	link_file "$DOTFILES/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 	link_file "$DOTFILES/ssh/config" "$HOME/.ssh/config"
 }
