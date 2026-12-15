@@ -1,6 +1,7 @@
 # Aliases
 alias e='eza --icons --git -la --tree --level=1'
-alias ez 'eza -laTh --level=2 --git --icons'
+alias ez 'eza -lah'
+alias ezt 'eza -laTh --level=2 --git --icons'
 alias ezd 'eza -laTh --git --icons'
 
 # Maven
