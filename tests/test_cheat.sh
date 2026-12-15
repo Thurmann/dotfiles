@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The cheat config and personal cheatsheets live in the repo and are linked into
-# ~/.config/cheat; the eza aliases ez and ezd exist for zsh, bash and fish.
+# ~/.config/cheat; the eza aliases ez, ezt and ezd exist for zsh, bash and fish.
 . "$(dirname "$0")/lib.sh"
 
 CHEAT_DIR=".config/cheat"
@@ -86,9 +86,14 @@ test_keyboard_sheet_is_tagged_keyboard_and_shortcuts() {
 	done
 }
 
-test_ez_alias_lists_two_levels() {
-	assert_eq "$(alias_value ez)" "alias ez='eza -laTh --level=2 --git --icons'"
-	assert_contains "$REPO_DIR/.config/fish/alias.fish" "^alias ez 'eza -laTh --level=2 --git --icons'$"
+test_ez_alias_is_a_plain_long_listing() {
+	assert_eq "$(alias_value ez)" "alias ez='eza -lah'"
+	assert_contains "$REPO_DIR/.config/fish/alias.fish" "^alias ez 'eza -lah'$"
+}
+
+test_ezt_alias_lists_two_levels() {
+	assert_eq "$(alias_value ezt)" "alias ezt='eza -laTh --level=2 --git --icons'"
+	assert_contains "$REPO_DIR/.config/fish/alias.fish" "^alias ezt 'eza -laTh --level=2 --git --icons'$"
 }
 
 test_ezd_alias_lists_without_level_limit() {
