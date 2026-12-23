@@ -14,9 +14,9 @@ each of which puts one area of configuration in place. A step does this in one o
   same edit and are tracked by git. Used for shell, git, ssh, gh, mise, starship, Zed, cheat, Neovim
   and agent-rule files.
 - **Copy:** a tracked file is copied once because the target application rewrites it itself
-  (Claude Code settings, IntelliJ config). Changes made in the app are brought back by an explicit
-  export (`scripts/intellij.sh export`).
-- **Import/export through an API:** iTerm2 preferences go through `defaults export`/`defaults import`
+  (Claude Code settings, IntelliJ config). IntelliJ changes are brought back with
+  `scripts/intellij.sh export`; Claude Code settings are only seeded, never synced back.
+- **Import/export through `defaults`:** iTerm2 preferences go through `defaults export`/`defaults import`
   with an allowlist (`scripts/iterm2.py`); macOS defaults are written with `defaults write`.
 - **Install:** packages and runtimes are installed by external tools from declarative lists
   (`Brewfile` for Homebrew, `.config/mise/config.toml` for mise, `intellij/plugins.txt` for IntelliJ
@@ -200,9 +200,11 @@ aliases and helper functions.
   (`itr`) and `ft` for `search`. `.config/fish/alias.fish` and `export.fish` are the fish
   counterparts; the alias sets are similar but not identical.
 - **Functions** (`.functions`, zsh and bash):
-  - `search [rg options] <pattern> [path...]` runs `rg` and prints `path:line:text` matches relative to
-    the current directory. Up to 10 matches print directly; more open an `fzf` list with vim-style keys,
-    and the marked `path:line` entries are printed on Enter.
+  - `search [rg options] <pattern> [path...]` runs `rg` (or `grep -rnI` when `rg` is missing) and
+    prints `path:line:text` matches relative to the current directory; it returns 1 when nothing
+    matches. Up to 10 matches print directly; more open an `fzf` list with vim-style keys, and the
+    marked `path:line` entries are printed on Enter. When stdout is not a terminal, or `fzf` is
+    missing, all matches print as plain text.
   - `itc` replaces the current iTerm2 window with a new window from the `coding` arrangement: it finds
     this session's window with iTerm2's `it2` utility, opens the arrangement, closes the old window's
     other panes, then its own pane last.
@@ -233,7 +235,7 @@ sdkman.
 Scala 3. The `mise` step installs them. The shells activate mise (see
 [Shell configuration](#shell-configuration)); the `java<N>` aliases switch the current shell's Java.
 
-**Interface.** `./bootstrap.sh mise`; `mise install`; `java11` … `java27`, `javas`.
+**Interface.** `./bootstrap.sh mise`; `mise install`; `java11` … `java27`; `javas` (zsh and bash only).
 
 **Data.** Reads the config; installs into mise's data directory (`~/.local/share/mise` by default).
 
@@ -266,8 +268,9 @@ leaves every repository cloned over SSH.
   protocol to SSH globally and for `github.com`; (3) creates `~/.ssh/githubkey` (ed25519, no
   passphrase) when missing; (4) uploads the public key titled with the short hostname unless a key with
   the same body is already listed; (5) clones every non-archived repo of the user (up to 1000) into
-  `$WORKSPACE` (default `~/workspace`), skipping existing directories. It exits non-zero when any clone
-  fails.
+  `$WORKSPACE` (default `~/workspace`), skipping existing directories. It exits 1 when `gh` is missing,
+  when the key upload fails (printing the `gh auth refresh` command to fix the scope), or when any clone
+  fails; with `set -euo pipefail`, any other failing command also stops it.
 
 **Interface.** `./bootstrap.sh github` or `bash scripts/github.sh`; environment `WORKSPACE`,
 `GIT_USER_NAME`, `GIT_USER_EMAIL`.
@@ -363,7 +366,7 @@ runtime.
 
 **Behavior.** `.vimrc` turns on syntax highlighting and line numbers and adds fzf to the runtime
 path. `.ideavimrc` sets editor options, enables IdeaVim plugins (commentary, surround,
-highlightedyank, sneak, NERDTree, EasyMotion, which-key), uses Space as the leader key, and maps leader
+highlightedyank, sneak, NERDTree, EasyMotion, which-key, multiple-cursors), uses Space as the leader key, and maps leader
 sequences to IntelliJ actions with which-key descriptions. `.config/zed/settings.json` enables Vim mode,
 the JetBrains base keymap, fonts and themes, and the Codex agent server.
 
@@ -540,8 +543,8 @@ created). Later paths win when two sheets share a name. The personal sheets are 
 **Behavior.** The `jetty` step (not part of `all`) runs `jetty/jetty-init.sh`, which recreates
 `~/jetty/template` with `srv-adm.sh` (from `jetty/srv-adm-jetty.sh`) and `start.ini` (from
 `jetty/start-jetty.ini`), using paths relative to the current directory, so it must run from the
-repository root. It then runs `compiled-exports.sh`, which rewrites `~/.compiled-exports` and writes
-`export JETTY_HOME=<cellar>/<version>/libexec` only when Homebrew's `jetty` is installed. `.bash_profile`
+repository root. It then runs `compiled-exports.sh`, which deletes `~/.compiled-exports` and, only when Homebrew's
+`jetty` is installed, recreates it with `export JETTY_HOME=<cellar>/<version>/libexec`. `.bash_profile`
 sources that file. `srv-adm.sh` starts Jetty with the current directory as `JETTY_BASE`.
 
 **Interface.** `./bootstrap.sh jetty`; `~/jetty/template/srv-adm.sh <jetty.sh command>`.
@@ -564,8 +567,9 @@ container named `postgrest` on port 5433; `initdb` waits 10 s and creates the `a
 the `web_anon`, `authenticator` and `todo_user` roles; `initconfig` writes
 `~/workspace/postgrest/postgrest.config`; `start` runs `postgrest` with it. The database password
 comes from `POSTGRES_PASSWORD` (default `postgres`). `postgrest_secret.sh {all|create|request|add_secret
-<secret>}` generates a 32-character `jwt-secret` and replaces it in the config (`POSTGREST_CONFIG`
-overrides the path); `request` posts a todo with the JWT from `POSTGREST_TOKEN`.
+<secret>}`: `create` prints a random 32-character secret; `add_secret <secret>` replaces the
+`jwt-secret` line in the config (`POSTGREST_CONFIG` overrides the path); `all` does both; `request`
+posts a todo to `http://localhost:3000/todos` with the JWT from `POSTGREST_TOKEN`.
 
 **Interface.** The two scripts' subcommands; environment `POSTGRES_PASSWORD`, `POSTGREST_CONFIG`,
 `POSTGREST_TOKEN`.
@@ -582,11 +586,14 @@ overrides the path); `request` posts a todo with the JWT from `POSTGREST_TOKEN`.
 
 **Purpose.** A small command for encrypting a value with the jasypt Maven plugin.
 
-**Behavior.** `bin/cloudutil encrypt ...` runs `mvn com.github.ulisesbocchio:jasypt-maven-plugin:3.0.4:encrypt-value`
-with a password and value and prints the `ENC(...)` line; `test2` prints a test line. `bin/` is on PATH
-only in fish (`config.fish` adds `~/workspace/dotfiles/bin`).
+**Behavior.** `bin/cloudutil encrypt <password> <value>` is meant to run
+`mvn com.github.ulisesbocchio:jasypt-maven-plugin:3.0.4:encrypt-value` and print the `ENC(...)` line;
+`test2` prints a test line. Known defect: the dispatcher calls `encrypt "$2" "$3"` while the function
+reads its own `$2` and `$3`, so the value is used as the jasypt password and the value passed is empty;
+the usage text also says `{test|test2}`. `bin/` is on PATH only in fish (`config.fish` adds
+`~/workspace/dotfiles/bin`).
 
-**Interface.** `cloudutil {encrypt|test2}`.
+**Interface.** `cloudutil encrypt <password> <value>`, `cloudutil test2`.
 
 **Data.** None besides Maven's output.
 
@@ -639,7 +646,8 @@ never touch the real machine or the network. `lib.sh` provides `stub`, `unstub`,
 
 The repository is public. Tracked files must not contain secrets or personal data:
 `tests/test_hygiene.sh` fails on a Gmail address, GitHub token prefixes, an OpenSSH private key, or an
-absolute home path outside `tests/`. The design keeps machine-specific and secret values out of git:
+absolute home path outside `tests/`, and `tests/test_review_round1.sh` fails on machine identity names
+and the company logstash host. The design keeps machine-specific and secret values out of git:
 the git identity lives in `~/.gitconfig.local`; iTerm2 is synced through an allowlist with `@HOME@`
 instead of its full preferences; the PostgREST password and token come from the environment; SSH
 private keys stay in `~/.ssh`. `.gitignore` excludes IDE project files, logs, `Brewfile.lock.json`
