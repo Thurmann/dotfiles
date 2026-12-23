@@ -1,4 +1,6 @@
-# 💤 LazyVim
+# Neovim
 
-A starter template for [LazyVim](https://github.com/LazyVim/LazyVim).
-Refer to the [documentation](https://lazyvim.github.io/installation) to get started.
+LazyVim-based Neovim configuration. `./bootstrap.sh symlink` (or `./bootstrap.sh nvim` on its own)
+links this folder to `~/.config/nvim`. See the [LazyVim documentation](https://lazyvim.github.io/) for
+the defaults and the [Neovim chapter of the technical specification](../Tech_Spec.md#neovim) for the
+extras, language servers and files used here.
