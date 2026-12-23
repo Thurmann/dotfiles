@@ -53,43 +53,26 @@ for example `./bootstrap.sh symlink` after editing a config file.
 Existing files that a command would replace are moved aside to `<name>.<timestamp>.bak`, so running a
 command twice does not create more backups.
 
-## What is managed
+## Tools and scripts
 
-- **Shell**: `.zshenv`, `.zprofile` and `.zshrc` for zsh, `.bash_profile` for bash, and `.config/fish/`
-  for fish. Shared aliases and functions live in `.aliases`, `.functions` and `.exports`.
-- **mise**: `.config/mise/config.toml` pins the Java (Temurin 21, 25, 27, 17 and 11; 21 is the
-  default), Node, Go, Python, Gradle, Kotlin, Scala and Maven versions.
-- **Neovim**: `nvim/` is the LazyVim config, linked to `~/.config/nvim`.
-- **IntelliJ**: `intellij/config/` holds the keymap, code style, colors and options as plain text, and
-  `intellij/plugins.txt` lists the plugins. JetBrains Settings Sync is not used. `scripts/intellij.sh`
-  has two modes: `install` copies the files into the newest IntelliJ config folder, and `export` copies
-  them back from it. Close IntelliJ before running either one. IntelliJ must be set up first: install
-  IntelliJ IDEA via JetBrains Toolbox, start it once so its config folder exists, then run
-  `./bootstrap.sh intellij`. Without that folder the script exits with status 3 and the step fails.
-- **IntelliJ JDKs**: `python3 scripts/intellij_mise_jdks.py` points each Java SDK in IntelliJ's `jdk.table.xml`
-  at the mise-installed Temurin JDK with the same major version, installing it with mise if missing. SDK names
-  stay the same, so projects follow automatically. Quit IntelliJ first (it overwrites the file on exit), or pass
-  `--force`. `--dry-run` prints the plan and writes nothing; `--no-install` skips the mise install step.
-  The previous file is backed up as `jdk.table.xml.<timestamp>.bak` next to it, and the path is printed.
-- **iTerm2**: `scripts/iterm2.py export` saves an allowlist of preferences (profiles, key map, window
-  arrangements) to `iterm2/com.googlecode.iterm2.plist`, and `scripts/iterm2.py import` applies them.
-  Quit iTerm2 first, or pass `--force` to import anyway. Before an import overwrites existing settings,
-  the current ones are saved to `~/Library/Preferences/com.googlecode.iterm2.<timestamp>.bak.plist`,
-  and the script prints that path. The repo does not use iTerm2's custom prefs
-  folder because iTerm2 would then write all of its machine state, and anything secret in it, into this
-  public repo. Paths under your home directory are stored as `@HOME@`.
-- **Zed**: `.config/zed/settings.json`.
-- **cheat**: `.config/cheat/conf.yml` and the personal cheatsheets in `.config/cheat/cheatsheets/personal`
-  (`az`, `kubectl`, `gh`, `git`, `ssh`, `keyboard`) are linked into `~/.config/cheat`. Run `cheat -l` to list them,
-  `cheat <name>` to view one and `cheat -e <name>` to add or edit one; new sheets land in the repo.
-- **Git, SSH and gh**: `git/.gitconfig` and `git/ignore`, `ssh/config`, and `.config/gh/config.yml`. GitHub
-  is used over SSH only.
-- **Claude Code**: `claude/settings.json` is copied to `~/.claude/settings.json` only when that file does
-  not exist yet, so later changes made by Claude Code are kept.
-- **Agent rules**: `.config/agents/AGENTS.md` holds the rules for every coding agent in every project
-  (never commit to or rewrite the default branch; anything goes on your own branches). It is linked to
-  `~/.config/agents/AGENTS.md` and `~/.codex/AGENTS.md`, and `claude/CLAUDE.md`, linked to
-  `~/.claude/CLAUDE.md`, imports it.
+The [technical specification](Tech_Spec.md) describes what each file manages, where it is linked or
+copied, and how the scripts work. Everyday commands:
+
+- **IntelliJ**: install IntelliJ IDEA via JetBrains Toolbox and start it once, so its config folder
+  exists, then run `./bootstrap.sh intellij`. Without that folder the step fails. After changing
+  settings in the IDE, run `scripts/intellij.sh export` to copy them back into the repo. Close IntelliJ
+  before either one.
+- **IntelliJ JDKs**: `python3 scripts/intellij_mise_jdks.py` points IntelliJ's Java SDKs at the
+  mise-installed JDKs. Quit IntelliJ first, or pass `--force`. `--dry-run` prints the plan and writes
+  nothing; `--no-install` skips installing missing JDKs. The script prints the path of the backup it
+  makes.
+- **iTerm2**: `scripts/iterm2.py export` saves the shared preferences to the repo, and
+  `scripts/iterm2.py import` applies them. Quit iTerm2 first, or pass `--force` to import anyway. Import
+  prints the path of the backup of your current settings.
+- **cheat**: `cheat -l` lists the personal cheatsheets, `cheat <name>` shows one and `cheat -e <name>`
+  adds or edits one; new sheets land in the repo.
+- **Claude Code**: `claude/settings.json` is copied only when `~/.claude/settings.json` does not exist
+  yet, so later changes made by Claude Code are kept.
 
 ## Machine-local files
 
