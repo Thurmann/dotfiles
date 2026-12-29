@@ -4,6 +4,9 @@ alias ez 'eza -lah'
 alias ezt 'eza -laTh --level=2 --git --icons'
 alias ezd 'eza -laTh --git --icons'
 
+# PracticeCLI: explain answers, show the answer after the last try, one try per question
+alias prl 'practice -xst 1'
+
 # Maven
 alias mvnit="mvn -T 4 clean install -Dintegration-test=true"
 alias mvnp="mvn -T 4 clean install -Dpackaging=true"

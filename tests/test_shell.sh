@@ -152,4 +152,20 @@ test_itr_opens_the_coding_arrangement_in_a_new_window() {
 	assert_not_contains "$SANDBOX/itr.txt" 'session close'
 }
 
+# A stub practice echoes its arguments, so the alias's expansion is observable.
+test_prl_starts_practice_with_explain_show_answer_and_one_try() {
+	local out
+	out="$(bash -c 'shopt -s expand_aliases; practice() { echo "practice $*"; }; . "$REPO_DIR/.aliases"
+prl example.json' 2>&1)"
+	assert_eq "$out" "practice -xst 1 example.json"
+}
+
+test_fish_prl_starts_practice_with_explain_show_answer_and_one_try() {
+	command -v fish >/dev/null 2>&1 || _fail "fish is not installed"
+	local out
+	out="$(fish --no-config -c 'function practice; echo practice $argv; end
+source $argv[1]; prl example.json' "$REPO_DIR/.config/fish/alias.fish" 2>&1)"
+	assert_eq "$out" "practice -xst 1 example.json"
+}
+
 run_tests

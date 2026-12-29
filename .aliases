@@ -7,6 +7,9 @@ alias ezt="eza -laTh --level=2 --git --icons"
 alias ezd="eza -laTh --git --icons"
 alias ft="search" # find text recursively, see search in .functions
 
+# PracticeCLI: explain answers, show the answer after the last try, one try per question
+alias prl="practice -xst 1"
+
 # Maven
 alias mvnc="mvn clean install"
 alias mvnit="mvn clean install -Dintegration-test=true"
