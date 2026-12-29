@@ -6,6 +6,8 @@ alias ezd 'eza -laTh --git --icons'
 
 # PracticeCLI: explain answers, show the answer after the last try, one try per question
 alias prl 'practice -xst 1'
+# prld: like prl, plus the full report of every question and answer at the end
+alias prld 'practice -xsDt 1'
 
 # Maven
 alias mvnit="mvn -T 4 clean install -Dintegration-test=true"

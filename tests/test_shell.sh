@@ -168,4 +168,19 @@ source $argv[1]; prl example.json' "$REPO_DIR/.config/fish/alias.fish" 2>&1)"
 	assert_eq "$out" "practice -xst 1 example.json"
 }
 
+test_prld_adds_the_full_report_to_prl() {
+	local out
+	out="$(bash -c 'shopt -s expand_aliases; practice() { echo "practice $*"; }; . "$REPO_DIR/.aliases"
+prld example.json' 2>&1)"
+	assert_eq "$out" "practice -xsDt 1 example.json"
+}
+
+test_fish_prld_adds_the_full_report_to_prl() {
+	command -v fish >/dev/null 2>&1 || _fail "fish is not installed"
+	local out
+	out="$(fish --no-config -c 'function practice; echo practice $argv; end
+source $argv[1]; prld example.json' "$REPO_DIR/.config/fish/alias.fish" 2>&1)"
+	assert_eq "$out" "practice -xsDt 1 example.json"
+}
+
 run_tests

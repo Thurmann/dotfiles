@@ -199,8 +199,10 @@ aliases and helper functions.
   version switching (`java11` … `java27` run `mise shell java@temurin-N`), Docker Compose, iTerm2
   (`itr`), `ft` for `search`, and `prl` for `practice -xst 1` (a PracticeCLI session that
   explains answers, shows the answer after the last try and allows one try per question, e.g.
-  `prl example.json`). `.config/fish/alias.fish` and `export.fish` are the fish counterparts;
-  the alias sets are similar but not identical (`ez`, `ezt`, `ezd` and `prl` exist in both).
+  `prl example.json`), and `prld` for `practice -xsDt 1` (the same, plus the full report of
+  every question and answer at the end). `.config/fish/alias.fish` and `export.fish` are the
+  fish counterparts; the alias sets are similar but not identical (`ez`, `ezt`, `ezd`, `prl` and
+  `prld` exist in both).
 - **Functions** (`.functions`, zsh and bash):
   - `search [rg options] <pattern> [path...]` runs `rg` (or `grep -rnI` when `rg` is missing) and
     prints `path:line:text` matches relative to the current directory; it returns 1 when nothing
